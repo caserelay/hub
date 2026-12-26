@@ -1,25 +1,25 @@
 ---
 layout: home
-title: CaseRelay
+title: CaseRelay Hub
 titleTemplate: false
 description: 用 Markdown 管理测试用例，用 AI 验收需求，用 Playwright 执行稳定回归。
 hero:
-  name: CaseRelay
-  text: AI 驱动的 Web 自动化测试
-  tagline: 用 Markdown 管理用例，用 AI 验收需求，<br>用 Playwright 持续验证核心功能。
+  name: CaseRelay Hub
+  text: 测试文档与自动化回归
+  tagline: 集中查阅用例与验收报告，<br>用 Playwright 持续验证核心功能。
   image:
     src: /caserelay.svg
-    alt: CaseRelay
+    alt: CaseRelay Hub
   actions:
     - theme: brand
-      text: 什么是 CaseRelay？
+      text: 什么是 CaseRelay Hub？
       link: /guide/project-overview
     - theme: alt
       text: 快速上手
       link: /guide/quick-start
     - theme: alt
       text: GitHub
-      link: https://github.com/yisibell/case-relay
+      link: https://github.com/caserelay/hub
 features:
   - title: 用例管理
     icon: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="18" rx="3"/><rect x="8" y="2" width="8" height="4" rx="1.5" fill="var(--vp-c-bg-soft)"/><path d="m8 13 3 3 5-6"/></svg>'

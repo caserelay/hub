@@ -10,9 +10,7 @@ export function createThemeConfig(editPattern: string): DocsTheme {
   return {
     reportEnvironment,
     logo: '/caserelay.svg',
-    socialLinks: [
-      { icon: 'github', link: 'https://github.com/yisibell/case-relay' },
-    ],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/caserelay/hub' }],
     footer: {
       message: 'Released under the MIT License.',
       copyright: 'Copyright © 2026 Yisibell Hong（伊斯贝尔）',

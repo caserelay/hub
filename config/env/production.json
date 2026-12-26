@@ -1,7 +1,7 @@
 {
   "baseURL": "https://demo.playwright.dev/todomvc/#/",
   "docs": {
-    "base": "/case-relay/",
-    "editPattern": "https://github.com/yisibell/case-relay/edit/main/docs/:path"
+    "base": "/hub/",
+    "editPattern": "https://github.com/caserelay/hub/edit/main/docs/:path"
   }
 }

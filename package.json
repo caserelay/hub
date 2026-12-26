@@ -1,5 +1,5 @@
 {
-  "name": "case-relay",
+  "name": "@caserelay/hub",
   "version": "1.0.0",
   "description": "An end-to-end web testing template with Markdown test cases, AI-assisted acceptance testing, automated Playwright regression tests, and per-environment test reports.",
   "private": true,
@@ -27,10 +27,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yisibell/case-relay.git"
+    "url": "git+https://github.com/caserelay/hub.git"
   },
   "bugs": {
-    "url": "https://github.com/yisibell/case-relay/issues"
+    "url": "https://github.com/caserelay/hub/issues"
   },
   "license": "MIT",
   "scripts": {

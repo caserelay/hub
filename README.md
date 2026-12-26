@@ -1,4 +1,4 @@
-# CaseRelay
+# CaseRelay Hub
 
 基于 TypeScript、Playwright 和 VitePress 的 Web 端到端测试模板，内置 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 示例。
 
@@ -76,6 +76,6 @@ pnpm ci:regression:prod
 
 仅构建已有报告时使用 `pnpm docs:build:prod`，完成后运行 `pnpm docs:preview:prod` 预览。预览命令支持 `:dev`、`:ft`、`:pre`、`:prod`，切换环境时请先构建对应环境的文档站。
 
-- **自托管**时，将 `.vitepress/dist/` 发布到静态服务器。部署到子路径时，在对应环境文件中设置 `docs.base`，例如 `/case-relay/`。
+- **自托管**时，将 `.vitepress/dist/` 发布到静态服务器。部署到子路径时，在对应环境文件中设置 `docs.base`，例如 `/hub/`。
 - **GitHub Pages** 在仓库 Settings → Pages 中选择 GitHub Actions。推送到 `main` 或手动触发[部署工作流](.github/workflows/docs.yml)后，CI 执行 `pnpm docs:build:dev`，仅发布开发环境报告。该工作流不运行浏览器测试，发布前请检查并提交报告和附件。
 - **定期清理**由[清理工作流](.github/workflows/clean-reports.yml)每周执行，覆盖所有环境。清理产生的变更会提交到 `main` 并重新部署。
