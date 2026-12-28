@@ -1,6 +1,6 @@
 {
   "name": "@caserelay/hub",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "An end-to-end web testing template with Markdown test cases, AI-assisted acceptance testing, automated Playwright regression tests, and per-environment test reports.",
   "private": true,
   "author": {
@@ -117,7 +117,7 @@
     "vue-tsc": "~2.2.12"
   },
   "engines": {
-    "node": ">=22.12.0",
-    "pnpm": ">=9"
+    "node": ">=24.24.0",
+    "pnpm": ">=12"
   }
 }
