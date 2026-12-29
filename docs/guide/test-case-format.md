@@ -4,7 +4,7 @@
 
 ## 用例示例
 
-以下是 [CASE-0017 修改待办标题](../cases/regression/tasks/edit/CASE-0017.md) 的完整写法。点击代码块右上角的复制按钮，即可复制整份 Markdown。`pnpm cases:new` 已按相同结构生成模板。新建时保留自动分配的文件名和创建日期，按实际场景填写各节内容。
+以下是 [CASE-0017 修改待办标题](../cases/regression/tasks/edit/CASE-0017.md) 的完整写法。点击代码块右上角的复制按钮，即可复制整份 Markdown。[编写用例 Skill](../skills/write.md) 使用相同的模板。新建时保留自动分配的文件名和创建日期，按实际场景填写各节内容。
 
 ```markdown
 ---
@@ -98,27 +98,53 @@ Frontmatter 位于文件顶部的两行 `---` 之间。**只有 `title` 必填**
 
 `caseKey` 是相对 `docs/cases/` 的路径去掉 `.md` 后得到的唯一标识。例如，示例用例的 `caseKey` 为 `regression/tasks/edit/CASE-0017`。移动或重命名文件会改变这个标识，需要同步更新引用它的脚本和 `relatedCases` 字段。
 
-## 新建用例
+## 业务规则
 
-根据测试阶段选择一条新建命令。脚本在目标目录内取最大编号加一，空目录从 `CASE-0001` 开始。
+同一个需求或回归分组共用的判断标准可以单独写成 Markdown。将用例目录的前缀从 `docs/cases/` 换成 `docs/rules/`，在目录名后加上 `.md`。
 
-```sh
-# 需求验收
-pnpm cases:new jira/JJSTD-12345 "修改待办标题"
+| 测试阶段 | 用例目录 | 规则文件 |
+| --- | --- | --- |
+| 需求验收 | `jira/JJSTD-12345/` | `docs/rules/jira/JJSTD-12345.md` |
+| 稳定回归 | `regression/tasks/remove/` | `docs/rules/regression/tasks/remove.md` |
 
-# 稳定回归
-pnpm cases:new regression/tasks/edit "修改待办标题"
+例如，订单金额换算可以这样写。
+
+```md
+---
+title: 订单金额换算
+---
+
+## 换算方式
+
+使用下单时的汇率。目标金额等于原金额乘以汇率，最终结果四舍五入保留两位小数。
+
+例如，测试数据中汇率为 7.20 时，10.00 美元应显示为 72.00 元。
 ```
 
-补全正文后运行 `pnpm cases:check`，检查目录、文件编号和 Frontmatter。提交前还需人工核对每个预期结果是否有需求依据。
+也可以在插件的分组标题旁点击「业务规则」编辑。保存后，文档站会在分组和用例详情中显示规则链接，规则页列出适用用例。发布前请检查内容，避免写入账号凭据等敏感信息。
+
+规则可选，按目录精确匹配。关联 Jira 或其他用例不会继承对方的规则。Agent 执行时使用任务启动时的规则，独立的 Playwright 脚本仍以代码中的断言为准。
+
+## 新建用例
+
+可以直接按上面的示例编写 Markdown，也可以[安装 Skills](../skills/install.md)，在 Agent 中输入以下指令。新建时按目标目录内的最大编号加一，空目录从 `CASE-0001` 开始。
+
+```text
+prd-to-test-cases 根据所附 PRD 为 JJSTD-12345 补充修改待办标题的验收用例。
+prd-to-test-cases 把已评审的修改待办标题场景整理为 regression/tasks/edit 下的回归用例。
+```
+
+Skill 会调用自带的校验脚本。在 Hub 提交前，还可运行 `pnpm cases:check` 检查目录、编号和 Frontmatter，再人工核对每个预期结果的需求依据。
 
 ## 适用平台
 
 新建用例默认写入 `platforms: [pc]`。移动端用例和双端共用用例可在创建时指定平台。
 
-```bash
-pnpm cases:new regression/tasks/edit "移动端修改待办标题" --platform mb
-pnpm cases:new regression/tasks/create "添加待办" --platform pc --platform mb
+示例指令可直接发给 Agent。
+
+```text
+prd-to-test-cases 为移动端修改待办标题编写 MB 用例。
+prd-to-test-cases 为添加待办编写 PC 和 MB 共用的用例。
 ```
 
 - 两端步骤和预期一致时，填写 `platforms: [pc, mb]`。在列表、分类、标签和归档页，筛选任一端都能找到该用例。
@@ -135,4 +161,4 @@ pnpm cases:new regression/tasks/create "添加待办" --platform pc --platform m
 environments: [ft, pre]
 ```
 
-新建时显式传入 `--env ft` 会生成 `environments: [ft]`。只有 `run-case` 按此字段筛选用例，Playwright E2E 独立运行。
+明确要求只适用于 FT 时，编写用例 Skill 会添加 `environments: [ft]`。只有 `run-case` 按该字段筛选用例，Playwright 脚本独立运行。

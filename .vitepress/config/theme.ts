@@ -32,13 +32,14 @@ export function createThemeConfig(editPattern: string): DocsTheme {
         text: 'Skills',
         activeMatch: '^/skills/',
         items: [
+          { text: '安装使用', link: '/skills/install' },
           { text: '编写用例', link: '/skills/write' },
           { text: '执行用例', link: '/skills/run' },
         ],
       },
       {
         text: '用例',
-        activeMatch: '^/(cases|tags|categories|archive)/',
+        activeMatch: '^/(cases|rules|tags|categories|archive)/',
         items: [
           { text: '全部用例', link: '/cases/' },
           { text: '需求验收', link: '/cases/jira/' },

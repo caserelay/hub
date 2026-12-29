@@ -1,6 +1,6 @@
 # 站点和环境
 
-两个测试阶段共用 `config/env/`。项目通过 `config` 包加载公共配置，再合并选定环境的同名 JSON 文件。每次只选择一个环境，未指定时由 `config` 默认加载 `development.json`。
+站点和环境配置统一放在 Hub 项目的 `config/env/`。Hub 按环境发布报告。`run-case` 从当前项目读取测试入口，[Regression](https://github.com/caserelay/regression) 默认读取相邻的 `../hub/`，也可以通过 `CASERELAY_PROJECT` 指定项目根目录。
 
 ## 配置文件
 
@@ -14,7 +14,7 @@
 
 这些用途是团队约定。测试阶段与环境独立选择，本地和 CI 均可通过 `--env` 指定目标环境。
 
-新增环境时，在 `config/env/` 中创建同名 JSON 文件并填写 `baseURL`。例如创建 `qa-blue.json` 后运行 `pnpm test:e2e --env qa-blue --list`。`default.json`、`local.json`、`local-*.json` 和 `custom-environment-variables.json` 是保留配置，不能用作环境名。
+新增环境时，在 `config/env/` 中创建同名 JSON 文件并填写 `baseURL`。例如创建 `qa-blue.json` 后，在 Regression 仓库运行 `pnpm test:e2e --env qa-blue --list`。`default.json`、`local.json`、`local-*.json` 和 `custom-environment-variables.json` 是保留配置，不能用作环境名。
 
 ### 站点接入
 
@@ -42,10 +42,10 @@
 
 ### 加载顺序
 
-- 测试命令通过 `minimist` 解析 `--env`，再用 `execa` 为子进程设置 `NODE_ENV`。`config` 从 `config/env/` 加载对应配置。未传参时沿用终端的 `NODE_ENV`，未设置时使用 `development`。四个环境的 `baseURL` 均预设为 [TodoMVC](https://demo.playwright.dev/todomvc/#/)，环境名称不同，实际访问的是同一个站点。文档构建独立运行，不启动测试。
+- 命令优先使用 `--env`，其次读取 `NODE_ENV`，默认使用 `development`。示例的四个环境都指向 [TodoMVC](https://demo.playwright.dev/todomvc/#/)。
 - 配置从低到高依次为 `default.json`、环境文件、`local.json`、`local-<环境名>.json`。本地配置已加入 Git 忽略列表。只想覆盖个人开发地址时，将 `baseURL` 写入 `local-development.json`，避免覆盖其他环境。
 - 文档站配置集中在 `docs` 字段下，独立于测试入口 `baseURL`。构建文档不会执行测试。
-- 请勿将密码、令牌或敏感参数写入地址。HTTP Basic 认证使用 `PLAYWRIGHT_HTTP_USERNAME` 和 `PLAYWRIGHT_HTTP_PASSWORD` 环境变量。
+- 请勿将密码、令牌或敏感参数写入地址。Playwright 的 HTTP Basic 认证通过 `PLAYWRIGHT_HTTP_USERNAME` 和 `PLAYWRIGHT_HTTP_PASSWORD` 环境变量配置。
 
 ## 文档配置
 
@@ -62,7 +62,7 @@ pnpm docs:preview:prod
 
 `docs:dev`、`docs:build` 和 `docs:preview` 均优先使用 `--env`，其次读取 `NODE_ENV`，两者均未设置时使用 `development`。脚本通过 `NODE_CONFIG_ENV` 选择配置，保留 VitePress 自身的运行模式。预览只提供已构建的文件，请传入与构建时相同的环境。
 
-GitHub Pages 执行 `pnpm docs:build:dev`，加载 `development.json`，只发布开发环境的报告。工作流在构建步骤通过 `NODE_CONFIG` 覆盖 `docs.base` 和 `docs.editPattern`。部署路径由 Pages 提供，编辑链接指向当前仓库的 `main` 分支。本地运行 `pnpm docs:dev` 仍使用根路径 `/`。
+Hub 的 GitHub Pages 默认发布 `development`。要展示正式环境的报告，在 Hub 仓库的 Actions 变量中将 `CASERELAY_DOCS_ENV` 设为 `production`，再触发部署。工作流通过 `NODE_CONFIG` 设置 Pages 路径和当前仓库的编辑链接。本地开发仍使用 `/`。
 
 ## 报告保留
 
@@ -86,17 +86,17 @@ GitHub Pages 执行 `pnpm docs:build:dev`，加载 `development.json`，只发�
 
 ## 核对目标
 
-`pnpm test:e2e` 启动时自动校验并打印站点、环境和入口地址。只想确认目标时，追加 `--list` 即可列出测试，无需启动浏览器。`pnpm cases:run plan` 在 JSON 输出的 `target` 中提供相同信息。`pnpm cases:new` 也会在创建用例前校验环境。
+在 Regression 中运行 `pnpm test:e2e:ft --list`，核对站点、环境和入口地址。此命令只列出测试，不启动浏览器。
+
+使用 [run-case](../skills/run.md) 时，在 Agent 对话中预览计划。
+
+```text
+run-case JJSTD-12345 --env ft 只查看目标地址和用例清单，不执行。
+```
 
 ## 切换环境
 
-先填写目标环境的 `baseURL`。以下示例适用于 PowerShell、macOS 和 Linux。`--env ft` 和 `--env=ft` 等效，参数仅对本次命令生效。
-
-```sh
-pnpm cases:new jira/JJSTD-12345 "修改待办标题"
-pnpm cases:run plan JJSTD-12345 --env ft
-pnpm cases:run plan JJSTD-12345 --env pre
-```
+在 **Hub** 中执行 `docs:*` 和 `reports:clean:*`，在 **Regression** 中执行 `test:*` 和 `ci:regression:*`。后一组构建命令会调用 Hub 的文档脚本，需先在两个仓库分别安装依赖。
 
 | 环境 | 本地启动 | 构建文档 | 本地预览 | 回归、导出与构建 |
 | --- | --- | --- | --- | --- |
@@ -107,16 +107,16 @@ pnpm cases:run plan JJSTD-12345 --env pre
 
 `pnpm docs:dev` 沿用 `NODE_ENV`，未设置时使用 `development`。若终端已指定其他环境，可用 `pnpm docs:dev --env development` 切回开发环境。
 
-只需执行回归并导出报告时，使用 `test:regression`。它与 `ci:regression`、`test:e2e` 和 `reports:clean` 使用相同的环境后缀。
+只需运行回归并导出报告时，在 Regression 中使用 `test:regression`。只需预览清理清单时，在 Hub 中使用 `reports:clean` 并传入 `--dry-run`。
 
-| 环境 | 回归并导出报告 | 预览清理清单 |
+| 环境 | 回归并导出报告（Regression） | 预览清理清单（Hub） |
 | --- | --- | --- |
 | 开发 | `pnpm test:regression:dev` | `pnpm reports:clean:dev --dry-run` |
 | 测试 | `pnpm test:regression:ft` | `pnpm reports:clean:ft --dry-run` |
 | 预发布 | `pnpm test:regression:pre` | `pnpm reports:clean:pre --dry-run` |
 | 正式 | `pnpm test:regression:prod` | `pnpm reports:clean:prod --dry-run` |
 
-可追加 Playwright 参数，例如 `pnpm test:regression:ft --list` 只列出 FT 回归用例。使用 `pnpm test:e2e` 时，`TEST_STAGE` 单独控制 Playwright 测试阶段，可选 `jira` 或 `regression`，省略时执行两个阶段。批次创建后，`resume` 和 `record` 自动使用原任务环境，不允许改用其他环境。
+可追加 Playwright 参数，例如 `pnpm test:regression:ft --grep CASE-0018` 只执行匹配的回归脚本。需求验收使用 `run-case`，续跑和登记结果时自动沿用原任务环境。
 
 ## 目录结构
 
@@ -124,7 +124,7 @@ pnpm cases:run plan JJSTD-12345 --env pre
 
 例如，执行 FT 回归后，使用 `pnpm docs:dev:ft` 查看报告。构建时只发布所选环境的报告和附件。预览读取最近一次构建产物，切换环境时先执行对应构建命令，例如 `pnpm docs:build:pre` 后再运行 `pnpm docs:preview:pre`。
 
-- `pnpm cases:new` 默认创建适用于所有环境的用例。显式传入 `--env ft` 才会写入 `environments: [ft]`，仅限制 `run-case`，不影响 Playwright。
+- 新建用例默认适用于所有环境。需要限制时在 Frontmatter 填写 `environments: [ft]`，仅对 `run-case` 生效。
 - 使用验收 Skill 时可以显式指定环境，例如 `run-case jira/JJSTD-12345/CASE-0001 pre`。执行前核对用例适用范围。
-- Playwright 从配置获取入口。切换站点后，需要将 `tests/e2e/todomvc/` 下的示例脚本和对应 Markdown 替换为目标站点的操作、定位器和断言。Playwright 按测试阶段和脚本筛选，执行时不会读取 Markdown 中的环境限制。
-- `pnpm reports:playwright` 从运行结果中获取当时的站点和环境。切换环境前后都可导出，下一次运行会覆盖临时结果，建议每轮结束后立即导出。
+- 切换站点时，开发人员在 Regression 的 `tests/e2e/` 中调整操作、定位器和断言，并通过 `caseKey` 注解关联 Hub 的用例。Playwright 执行时独立于 Markdown 的环境限制。
+- 在 Regression 中运行 `pnpm reports:playwright` 可单独导出上次的本地结果。导出使用报告记录的环境。下一轮测试会覆盖临时产物。

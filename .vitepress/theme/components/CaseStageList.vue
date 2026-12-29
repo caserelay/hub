@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { data } from '#@/theme/data/cases.data.ts'
+import { data as rules } from '#@/theme/data/rules.data.ts'
+import { ruleFolder } from '#@/shared/business-rules.ts'
 import labels from '#@@/docs/cases/regression/_sidebar.json'
 
 defineProps<{ sections: Map<string, typeof data.cases> }>()
@@ -25,6 +27,12 @@ function groupName(path: string) {
           :url="rows.find((item) => item.jiraUrl)?.jiraUrl"
         />
         <strong v-else>{{ groupName(directory) }}</strong>
+        <a
+          v-if="rules[ruleFolder(rows[0].caseKey)]"
+          class="rule-link"
+          :href="withBase(rules[ruleFolder(rows[0].caseKey)].url)"
+          >业务规则</a
+        >
         <span>{{ rows.length }} 条</span>
       </div>
     </template>
@@ -79,6 +87,15 @@ function groupName(path: string) {
   gap: 12px;
 }
 .panel-heading {
+  flex-wrap: wrap;
+  .rule-link {
+    margin-inline-start: auto;
+    font-size: 13px;
+    color: var(--vp-c-brand-1);
+    &:hover {
+      text-decoration: underline;
+    }
+  }
   background: var(--vp-c-bg-soft);
   padding: 10px 18px;
   font-size: 14px;

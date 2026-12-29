@@ -1,3 +1,6 @@
+export const casePattern =
+  /^(?:jira\/[A-Z][A-Z0-9_]*-\d+|regression(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){2})\/CASE-\d{4,}$/
+
 export const platforms = ['pc', 'mb'] as const
 export type Platform = (typeof platforms)[number]
 

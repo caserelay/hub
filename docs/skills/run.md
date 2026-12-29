@@ -4,11 +4,13 @@
 
 ## 使用方法
 
-首次使用请先[安装 Ego Lite 并验证连接](../guide/quick-start.md#安装工具)。在 Agent 中打开项目根目录，以 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 的 `JJSTD-12345` 为例，按以下步骤操作。
+首次使用请先[安装 `run-case`](install.md)，再[安装 Ego Lite 并验证连接](../guide/quick-start.md#安装工具)。在 Agent 中打开项目根目录，以 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 的 `JJSTD-12345` 为例，按以下步骤操作。
 
 1. **核对范围**。在「用例 → 需求验收」中搜索 `JJSTD-12345`，确认要验证[保存标题](../cases/jira/JJSTD-12345/CASE-0001.md)和[取消编辑](../cases/jira/JJSTD-12345/CASE-0002.md)。不确定会执行哪些用例时，先让 Agent 预览计划。
 2. **发起验收**。在对话中输入 `$run-case JJSTD-12345 --env ft --platform pc`。Agent 返回运行编号、环境、用例数和批数，随后创建独立 Space，逐条操作并保存证据。
 3. **核对结果**。打开 Agent 返回的报告，核对预期、实际表现和截图。缺陷修复后，用完整路径单独复测。发布前将 `ft` 换成 `pre`，重新发起整单验收。
+
+若用例分组配置了[业务规则](/guide/test-case-format#业务规则)，Agent 会在执行时自动带上该组的判断标准。跨组执行时各用例只使用所属分组的规则。恢复任务沿用原规则，修改规则后需新建任务才会生效。
 
 ## 使用示例
 
@@ -51,7 +53,7 @@
 
 ### 平台环境
 
-内置的 TodoMVC 用例均标记为 PC。只使用这些示例时，下面的 MB 指令会提示「没有匹配的用例」。添加[适用于 MB 的用例](../guide/test-case-format.md#适用平台)后即可验证移动端。
+内置的 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 用例均标记为 PC。只使用这些示例时，下面的 MB 指令会提示「没有匹配的用例」。添加[适用于 MB 的用例](../guide/test-case-format.md#适用平台)后即可验证移动端。
 
 | 使用场景 | 对话指令 |
 | --- | --- |
@@ -83,11 +85,11 @@
 
 进度保存在本机工作区的 `.case-runs/`，不会随 Git 同步。将示例编号替换为实际运行编号。仅有一个未完成任务时可省略续跑编号。续跑沿用原站点、环境、平台和用例清单，先核对已有证据，补登记已写完的报告。已登记的 `PASS`、`FAIL` 和 `BLOCKED` 都会跳过。**复测失败用例时，用完整路径新建任务。**
 
-::: details 如何在终端预览计划？
-在项目根目录执行以下命令，只查看目标环境、匹配用例和批次。预览不会创建任务或启动浏览器。
+::: details 如何只预览计划？
+在 Agent 中输入以下指令，核对目标环境、匹配用例和批次。预览不会创建任务或启动浏览器。
 
-```bash
-pnpm cases:run plan --stage jira --tag 编辑 --env ft
+```text
+run-case --stage jira --tag 编辑 --env ft 只预览计划，不执行。
 ```
 :::
 
@@ -125,7 +127,7 @@ Profile 决定使用哪份浏览器数据。独立 Space 将测试页面与已�
 
 ## 查看报告
 
-文档站只展示当前环境的报告。例如在 FT 验收后，运行 `pnpm docs:dev:ft` 查看本地结果。
+Hub 只展示当前环境的报告。例如在 FT 验收后，在 Hub 根目录运行 `pnpm docs:dev:ft` 查看结果。
 
 - **单条任务**。从 Agent 返回的链接或用例详情页打开明细，按[报告格式](../guide/report-format.md)核对每步操作、预期结果、实际观察和证据。有可用截图时，可放大查看或通过导出的 Midscene 回放复核。
 - **多条任务**。从[批次汇总](../reports/batches/index.md)按运行编号查看通过、失败、阻塞和待执行数量，再打开单条报告定位问题。是否生成汇总取决于筛选后纳入本轮的用例总数，即使全部用例只分一批，或续跑时只剩最后一条，仍会保留汇总。

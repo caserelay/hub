@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { data } from '#@/theme/data/cases.data.ts'
+import { data as rules } from '#@/theme/data/rules.data.ts'
+import { ruleFolder } from '#@/shared/business-rules.ts'
 import { data as reports } from '#@/theme/data/case-reports.data.ts'
 import { formatTime } from '#@/shared/report-execution-time.ts'
 import labels from '#@@/docs/cases/regression/_sidebar.json'
@@ -8,6 +10,7 @@ defineProps<{ footer?: boolean }>()
 const { page, frontmatter } = useData()
 const key = computed(() => page.value.relativePath.slice('cases/'.length, -3))
 const item = computed(() => data.cases.find((c) => c.caseKey === key.value))
+const rule = computed(() => rules[ruleFolder(key.value)])
 const linked = computed(() =>
   data.cases.filter(
     (c) =>
@@ -70,6 +73,9 @@ const feature = computed(() => {
             frontmatter.jiraNote
           }}</ElDescriptionsItem
         >
+        <ElDescriptionsItem v-if="rule" label="业务规则">
+          <a :href="withBase(rule.url)">{{ rule.title }}</a>
+        </ElDescriptionsItem>
         <ElDescriptionsItem label="分类">
           <div class="chips">
             <a

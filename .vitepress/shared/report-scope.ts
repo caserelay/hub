@@ -2,8 +2,7 @@ import { readFrontmatter } from '#@@/scripts/frontmatter.ts'
 import { readReport } from '#@/shared/report-detail.ts'
 import { cp, readFile, realpath } from 'node:fs/promises'
 import { join, posix, relative, sep } from 'node:path'
-import config from '#@@/config/environment.ts'
-import { validateEnvironment } from '#@@/config/test-target.ts'
+import config, { validateEnvironment } from '#@@/config/environment.ts'
 
 export const reportEnvironment: string = config.util.getEnv('NODE_CONFIG_ENV')
 validateEnvironment(reportEnvironment)

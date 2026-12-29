@@ -39,5 +39,6 @@ declare module 'vue' {
     ElTooltip: typeof import('element-plus/es/components/tooltip/index.mjs')['ElTooltip']
     ReportDetail: typeof import('./../theme/components/ReportDetail.vue')['default']
     ReportList: typeof import('./../theme/components/ReportList.vue')['default']
+    RuleDetail: typeof import('./../theme/components/RuleDetail.vue')['default']
   }
 }

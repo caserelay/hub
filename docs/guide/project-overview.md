@@ -1,8 +1,8 @@
 # 什么是 CaseRelay Hub？
 
-CaseRelay Hub 是一个面向 Web 应用的**端到端测试模板**。它把 Markdown 用例、浏览器测试脚本和执行报告放在同一个 Git 仓库里，让团队能从一条需求查到验收结果，也能在后续版本中反复验证同一条业务规则。
+CaseRelay Hub 是团队的**测试文档站**。你可以按 Jira 需求查找验收用例，核对适用的业务规则，查看每一步的截图，也可以沿着关联用例查看后续版本的回归结果。
 
-想先跑一次测试？从[快速上手](quick-start.md)开始，或直接浏览[示例用例](../cases/index.md)。
+Hub 从项目中的 Markdown 和报告附件生成静态页面。浏览文档只需要打开站点。要生成新用例或运行测试，按[快速上手](quick-start.md)安装 [CaseRelay Skills](../skills/install.md) 或配置 [Regression](https://github.com/caserelay/regression)。
 
 ## 使用场景
 
@@ -20,7 +20,7 @@ CaseRelay Hub 是一个面向 Web 应用的**端到端测试模板**。它把 Ma
 
 下个版本调整了待办列表的交互，按 Escape 还能保留原标题吗？
 
-对于这类需要反复验证的行为，开发人员编写并维护 Playwright 脚本。运行 `pnpm test:regression` 即可执行稳定回归并自动导出报告，日常执行无需调用 AI 模型。团队可先在 FT 演练回归、报告导出和文档构建，再由 CI 在正式环境执行每日回归。
+开发人员在 [Regression 仓库](https://github.com/caserelay/regression)维护 Playwright 脚本。运行 `pnpm test:regression` 后，报告会写回 Hub 项目。日常回归无需调用 AI 模型。团队可以先在 FT 演练，再由 CI 在正式环境执行每日回归。
 
 打开[按 Escape 取消编辑](../cases/regression/tasks/edit/CASE-0018.md)，可以在「关联用例」中找到最初的验收标准，在「关联测试报告」中查看这条回归用例的历次结果。
 

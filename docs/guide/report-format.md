@@ -1,14 +1,14 @@
 # 报告格式
 
-CaseRelay 在执行后自动生成报告。接入新的执行工具时，按下列约定输出 YAML Frontmatter，详情页就能展示结论、执行明细和证据。Markdown 正文可选，用于补充复现条件、日志摘录或恢复建议。
+[CaseRelay Skills](../skills/install.md) 和 [Regression](https://github.com/caserelay/regression) 将报告写入 Hub 项目。Hub 读取 YAML Frontmatter 展示结论、执行明细和证据。Markdown 正文可选，用于补充复现条件、日志摘录或恢复建议。
 
 ## 报告生成
 
 | 生成方式 | 数据来源 | 详情页内容 |
 | --- | --- | --- |
 | `run-case` | Agent 实际执行时的观察和证据 | 每步操作、预期、实际结果、状态及可用截图 |
-| `pnpm reports:playwright` | Playwright JSON 结果和 HTML 产物 | 执行摘要、脚本位置和直达对应测试的链接 |
-| `pnpm cases:run` | 多条用例的任务进度 | 批次进度、状态统计和用例明细链接 |
+| Regression 导出 | Playwright JSON 结果和 HTML 产物 | 执行摘要、脚本位置和直达对应测试的链接 |
+| `run-case` 批量验收 | 多条用例的任务进度 | 批次进度、状态统计和用例明细链接 |
 
 单条报告保存在 `docs/reports/env/<环境>/<caseKey>_<运行标识>.md`。验收报告使用进度工具返回的 `pending[0].report` 路径。Playwright 使用最后一次尝试的 UTC 开始时间生成文件名，精确到毫秒。
 
@@ -71,11 +71,11 @@ steps:
 
 - `screenshot` 可选，使用相对路径 `./assets/<报告文件名去掉扩展名>/<图片名>.png`，支持 PNG 和 JPEG。先保存脱敏截图，再登记报告。详情页按步骤编号展示截图，点击可放大。
 - 没有截图时，保留可核实的快照摘录或取证失败原因，省略图片路径。无法核实关键断言时记录阻塞。
-- `pnpm reports:midscene <报告.md>` 按顺序读取带截图的步骤，导出静态回放。将命令输出的 `replayUrl` 写回报告后，详情页会显示回放按钮。已有的 `evidence.json` 仍可单独导入。
+- 安装[可选回放依赖](../skills/install.md#可选回放)后，`run-case` 可将步骤截图导出为 Midscene 静态回放。Agent 将 `replayUrl` 写回报告后，详情页会显示回放按钮。未安装时仍可查阅步骤截图。
 
 ## 脚本报告
 
-稳定回归使用 `pnpm test:regression` 自动导出报告。单独执行 `pnpm test:e2e:dev` 后，在下一轮覆盖测试产物前运行 `pnpm reports:playwright`。导出脚本通过测试注解中的 `caseKey` 关联用例。跳过的测试不生成单条明细。
+在 **Regression 仓库** 中运行 `pnpm test:regression` 自动导出报告。单独执行 `pnpm test:e2e:dev` 后，在下一轮覆盖测试产物前运行 `pnpm reports:playwright`。导出脚本通过测试注解中的 `caseKey` 关联用例。跳过的测试不生成单条明细。
 
 | 字段 | 来源 |
 | --- | --- |
