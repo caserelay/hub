@@ -3,8 +3,9 @@ node_modules/
 /config/env/local-*.json
 .vitepress/cache/
 .vitepress/dist/
-/playwright-report/
 /.case-runs/
-/test-results/
+/.agents/skills/
+/.claude/skills/
+/.cursor/skills/
 
 .eslintcache

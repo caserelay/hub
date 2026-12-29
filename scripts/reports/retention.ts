@@ -9,8 +9,8 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join, posix } from 'node:path'
-import { casePattern } from '#@@/scripts/cases/plan.ts'
-import { validName } from '#@@/config/test-target.ts'
+import { casePattern } from '#@/shared/case-frontmatter.ts'
+import { validName } from '#@@/config/environment.ts'
 
 interface Policy {
   maxReports: number

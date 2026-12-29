@@ -11,11 +11,10 @@ CaseRelay 内置了 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 示例。�
 
 ### 环境要求
 
-- [Node.js](https://nodejs.org/) 22.12.0 或更高版本
-- [pnpm](https://pnpm.io/zh/installation) 9 或更高版本
-- 能访问 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 演示站点的网络环境
+- [Node.js](https://nodejs.org/) 24.24.0 或更高版本
+- [pnpm](https://pnpm.io/zh/installation) 12 或更高版本
 
-在项目根目录打开终端，安装依赖。
+在 Hub 根目录安装文档站依赖。只看用例和报告时，到「启动站点」即可，无需安装浏览器或 Agent。
 
 ```bash
 pnpm install
@@ -27,7 +26,7 @@ pnpm install
 pnpm docs:dev:ft
 ```
 
-打开终端输出的本地地址，从「用例 → 全部用例」查看示例。保持服务运行，后续命令在项目根目录另开一个终端执行。
+打开终端输出的本地地址，从「用例 → 全部用例」查看示例。后续命令在 Hub 根目录另开终端执行，运行示例时需要能访问 [TodoMVC](https://demo.playwright.dev/todomvc/#/)。
 
 ::: tip 为什么指定 ft？
 本地终端可以访问不同的被测环境。文档站每次只展示一个环境的报告。`pnpm docs:dev:ft` 固定选择 FT。直接运行 `pnpm docs:dev` 时沿用 `NODE_ENV`，未设置时使用 `development`。示例站点地址见[环境配置](site-config.md)。
@@ -35,7 +34,13 @@ pnpm docs:dev:ft
 
 ## 需求验收
 
-选用支持 Skill 和本地命令的 AI Agent，例如 Codex、WorkBuddy 或 Cursor。项目内置的 `run-case` 负责安排用例和记录结果，`ego-browser` Skill 负责指导 Agent 操作 Ego Lite 浏览器。只跑 Playwright 的读者可直接跳到[稳定回归](#稳定回归)。
+选用支持 Skill 和本地命令的 AI Agent，例如 Codex、WorkBuddy 或 Cursor。在 Hub 根目录运行以下命令，选择你的 Agent 和所需的 [CaseRelay Skills](../skills/install.md)。
+
+```bash
+npx skills add caserelay/skills
+```
+
+`prd-to-test-cases` 负责编写用例，`run-case` 负责安排验收和记录结果。浏览器操作由 `ego-browser` 和 Ego Lite 完成。
 
 ### 安装工具
 
@@ -61,12 +66,12 @@ pnpm docs:dev:ft
 npx skills add citrolabs/ego-lite --skill ego-browser
 ```
 
-如果缺少 `run-case`，确认打开的是项目根目录，并让 Agent 读取 `.agents/skills/run-case/SKILL.md`。
+如果缺少 `run-case`，在 Hub 根目录运行 `npx skills add caserelay/skills --skill run-case`，选中正在用的 Agent 后新建对话。
 :::
 
 ### 验证连接
 
-在项目中新建对话，确认 Agent 能找到 `ego-browser` 和项目内置的 `run-case`，然后在 **AI Agent 对话框**中发送以下指令。
+在 Agent 中打开 Hub 根目录，确认能找到 `ego-browser` 和 `run-case`，然后在对话框中发送以下指令。
 
 ```text
 使用 ego-browser Skill 在 Ego Lite 的新任务空间打开 https://demo.playwright.dev/todomvc/#/
@@ -113,28 +118,37 @@ run-case JJSTD-12345 --env pre --platform pc
 
 ## 稳定回归
 
-开发人员在 `tests/e2e/` 下维护 Playwright 脚本。运行已有脚本无需 AI Agent 或 Ego Lite。首次运行前，在**终端**安装 Chromium。
+开发人员在 [caserelay/regression](https://github.com/caserelay/regression) 中维护和运行 Playwright 脚本。以下示例假设 `hub/` 与 `regression/` 在同一目录下。无需安装 Skills 或 Ego Lite。
 
 ```bash
+cd ../regression
+pnpm install
 pnpm exec playwright install chromium
 ```
 
+若两个仓库不相邻，在 Regression 终端设置 `export CASERELAY_PROJECT="/path/to/hub"`，指向含 `config/env/` 和 `docs/cases/` 的项目根目录。
+
 ### 本地调试
 
-运行 `pnpm test:regression:dev` 调试脚本并导出报告。提交前运行 `pnpm check`，一次完成代码规范、类型、用例和单元测试检查。
+在 Regression 中先列出 FT 用例并核对目标，再执行一条回归。
 
-在 FT 只需回归并导出报告时，运行 `pnpm test:regression:ft`。如需同时构建并预览文档站，改用以下命令。
+```bash
+pnpm test:e2e:ft --list
+pnpm test:regression:ft --grep CASE-0018
+```
+
+回到前面启动的 FT 文档站，打开「报告 → 稳定回归」，找到 `CASE-0018` 的最新报告，点击 Playwright 链接查看断言。去掉 `--grep CASE-0018` 即可跑全套。
+
+要同时演练完整回归、报告导出和文档构建，在 Regression 中执行以下命令。构建前 Hub 会按[保留配置](site-config.md#报告保留)清理当前环境的超限报告和附件。
 
 ```bash
 pnpm ci:regression:ft
-pnpm docs:preview:ft
+pnpm --dir ../hub docs:preview:ft
 ```
-
-打开预览地址，在「报告 → 稳定回归」找到 `CASE-0018` 的最新报告，点击 Playwright 链接查看取消编辑后的断言。构建前会按[保留配置](site-config.md)清理当前环境的超限报告和附件。
 
 ### 每日回归
 
-正式环境的每日回归由团队 CI 调度。配置好正式站点、专用账号和隔离数据后，CI 运行 `pnpm ci:regression:prod`，再由部署步骤发布 `.vitepress/dist/`。仓库自带的 GitHub Pages 工作流只发布开发环境文档。详见[每日回归](test-plan.md#每日回归)。
+正式环境的每日回归由 Regression 的 CI 调度，Hub 负责发布文档站。使用自建 CI 时，也可在 Regression 中执行 `pnpm ci:regression:prod`，再发布 Hub 的 `.vitepress/dist/`。详见[每日回归](test-plan.md#每日回归)。
 
 ## 后续阅读
 

@@ -1,5 +1,6 @@
 import CaseDetail from '#@/theme/components/CaseDetail.vue'
 import ReportDetail from '#@/theme/components/ReportDetail.vue'
+import RuleDetail from '#@/theme/components/RuleDetail.vue'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import '#@/theme/styles/mermaid.scss'
@@ -16,15 +17,16 @@ export default {
   Layout: () => {
     const { frontmatter } = useData()
     const type = frontmatter.value.detailType
-    const slots =
-      type === 'case'
-        ? {
-            'doc-before': () => h(CaseDetail),
-            'doc-after': () => h(CaseDetail, { footer: true }),
-          }
-        : type === 'report'
-          ? { 'doc-before': () => h(ReportDetail) }
-          : {}
+    const detail =
+      type === 'case' ? CaseDetail : type === 'rule' ? RuleDetail : undefined
+    const slots = detail
+      ? {
+          'doc-before': () => h(detail),
+          'doc-after': () => h(detail, { footer: true }),
+        }
+      : type === 'report'
+        ? { 'doc-before': () => h(ReportDetail) }
+        : {}
     return h(ElConfigProvider, { locale: zhCn }, () =>
       h(DefaultTheme.Layout, null, slots),
     )

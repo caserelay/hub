@@ -14,7 +14,7 @@ export const search: DefaultTheme.Config['search'] = {
       if (!type) return html
       const isCase = type === 'case'
       const fields = env.frontmatter ?? {}
-      const key = isCase ? path.slice(6, -3) : fields.caseKey
+      const key = type === 'report' ? fields.caseKey : path.slice(6, -3)
       const terms = [key, fields.environment, fields.status, fields.tool]
       if (isCase) {
         const { jiraId, tags, category, summary, platforms } =

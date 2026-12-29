@@ -4,6 +4,7 @@ import { getFileModifiedTime } from '#@/shared/document-timestamps.ts'
 import { reportRoute } from '#@/shared/report-scope.ts'
 
 export function detailType(path: string) {
+  if (path.startsWith('rules/')) return 'rule'
   if (/^cases\/(jira|regression)\/.+\/CASE-\d+\.md$/.test(path)) return 'case'
   if (path.startsWith(reportRoute.slice(1))) return 'report'
 }
@@ -30,7 +31,7 @@ export const transformPageData: UserConfig['transformPageData'] = (
     })
     delete page.lastUpdated
     if (type === 'report') page.frontmatter.editLink = false
-    else
+    else if (type === 'case')
       page.title =
         page.relativePath.split('/').at(-1)!.slice(0, -3) +
         ' ' +

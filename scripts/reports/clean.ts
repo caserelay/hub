@@ -29,8 +29,11 @@ async function run() {
   // node-config 在首次加载时确定环境，每个子进程读取独立的覆盖配置。
   const selected: string = args.env || process.env.NODE_ENV || 'development'
   process.env.NODE_CONFIG_ENV = selected
-  const { listEnvironments, validateEnvironment } =
-    await import('#@@/config/test-target.ts')
+  const {
+    default: config,
+    listEnvironments,
+    validateEnvironment,
+  } = await import('#@@/config/environment.ts')
   if (args.all) {
     for (const environment of listEnvironments()) {
       await execa(
@@ -49,7 +52,6 @@ async function run() {
     return
   }
   validateEnvironment(selected)
-  const { default: config } = await import('#@@/config/environment.ts')
   const { cleanReports } = await import('#@@/scripts/reports/retention.ts')
   cleanReports(process.cwd(), selected, config.get('reports'), args['dry-run'])
 }

@@ -4,7 +4,7 @@
 
 ## 使用方法
 
-在 Agent 中打开项目根目录，按以下步骤操作。
+[安装 `prd-to-test-cases`](install.md) 后，在 Agent 中打开存放用例的项目根目录，按以下步骤操作。
 
 1. **提供需求**。Agent 能通过编号查到工单正文时，直接给 Jira 编号即可。否则，提供可访问的链接、上传 PRD、粘贴需求正文，或先让 Agent 读取 Jira。只有编号且读不到正文时，需补充需求内容。
 2. **指定范围**。说明要新增验收用例、补全已有用例，还是整理稳定回归场景。按需补充平台、环境和重点验证的业务规则。缺少 Jira 编号时，可先整理验收草稿，确认编号后再保存。
@@ -77,9 +77,9 @@ https://jira.example.com/browse/JJSTD-12345
 ```text
 $prd-to-test-cases 根据刚才读取的 JJSTD-12345 生成 PC 和 MB 端验收用例。
 双端操作步骤或预期结果不同的场景分开编写，缺少依据的规则列为待确认事项。
-运行 pnpm cases:check，列出用例编号、测试场景和校验结果。先不执行测试。
+用 Skill 自带的脚本校验用例，列出用例编号、测试场景和校验结果。先不执行测试。
 ```
 
 ![prd-to-test-cases 生成 11 条 PC 和移动端用例，列出测试场景、校验结果和待确认事项](./images/generate-cases.png)
 
-在 `docs/cases/jira/<Jira编号>/` 下审核生成的用例。`pnpm cases:check` 只校验路径、编号和 Frontmatter。确认操作步骤和预期结果符合需求后，再按[执行用例](run.md)中的说明发起验收。
+在 `docs/cases/jira/<Jira编号>/` 下审核生成的用例。在 Hub 中还可运行 `pnpm cases:check` 校验路径、编号和 Frontmatter。确认步骤和预期符合需求后，按[执行用例](run.md)中的说明发起验收。

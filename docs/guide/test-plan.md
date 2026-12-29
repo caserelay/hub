@@ -8,7 +8,7 @@ outline: [2, 3]
 
 产品在 Jira 和 PRD 中明确验收标准。测试人员在本地通过 AI Agent 和 Ego Lite 验证业务规则。提测时在 FT 验收本次需求，上线前在 PRE 复核发布候选版本的关键路径。开发人员维护 Playwright 稳定回归脚本，计划由团队 CI 每日在正式环境执行。
 
-目前已在 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 演示环境完成一轮 Playwright 验证，4 条需求验收用例和 16 条稳定回归用例全部通过。
+以 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 为例，Hub 收录了 4 条需求验收用例和 17 条稳定回归用例。[CaseRelay Skills](../skills/install.md) 负责辅助编写和验收，[Regression](https://github.com/caserelay/regression) 负责执行稳定回归。两者生成的报告都可以在 Hub 查阅。
 
 ## 实施目标
 
@@ -95,7 +95,7 @@ FT 和 PRE 都属于**需求验收**，共用 `docs/cases/jira/` 下的用例，
 | `pre` | 上线前验证发布候选版本 | 本地 AI 验收 |
 | `production` | 上线后每日验证核心业务 | CI 运行 Playwright |
 
-测试命令按 `--env`、`NODE_ENV`、`development` 的顺序确定环境，各环境的入口维护在 `config/env/` 下对应的 JSON 文件中。模板的四个环境均指向 [TodoMVC](https://demo.playwright.dev/todomvc/#/)。正式接入时，研发提供环境地址和版本标识，测试人员核对账号权限、初始数据和清理方式，并按实际页面调整操作步骤、定位器及业务断言。配置方法见[站点和环境](site-config.md)。
+测试命令按 `--env`、`NODE_ENV`、`development` 的顺序确定环境，各环境的入口维护在 Hub 的 `config/env/` 下对应的 JSON 文件中。模板的四个环境均指向 [TodoMVC](https://demo.playwright.dev/todomvc/#/)。正式接入时，研发提供环境地址和版本标识，测试人员核对账号权限、初始数据和清理方式，并按实际页面调整操作步骤、定位器及业务断言。配置方法见[站点和环境](site-config.md)。
 
 每轮 Ego Lite 验收新建独立任务空间，操作只限本轮创建的页面。验收空间可能共享登录态和站点数据，执行前核对初始状态，用例需要登录时使用测试账号，写入范围限定在专用测试数据。首次从所选 AI Agent 使用 Ego Lite 时，可在验收空间内做一次只读检查，确认能打开目标环境并读取页面状态。
 
@@ -119,32 +119,33 @@ FT 和 PRE 都属于**需求验收**，共用 `docs/cases/jira/` 下的用例，
 
 ### 编写脚本
 
-优先选择业务影响大、执行频繁、预期结果明确且数据可以独立准备的场景。开发人员根据已评审的稳定回归用例编写和维护 Playwright 脚本。新增业务规则时，先检查现有脚本的覆盖范围，再补充缺失的场景。已有规则变化时，按最新验收标准更新对应脚本的操作步骤和断言。
+优先选择业务影响大、执行频繁、预期结果明确且数据可以独立准备的场景。开发人员在 Regression 仓库的 `tests/e2e/` 下根据已评审的稳定回归用例编写和维护 Playwright 脚本。新增业务规则时，先检查现有脚本的覆盖范围，再补充缺失的场景。已有规则变化时，按最新验收标准更新对应脚本的操作步骤和断言。
 
-例如“修改待办标题”通过需求验收后，后续版本仍需检查标题能否保存。[回归用例 CASE-0017](../cases/regression/tasks/edit/CASE-0017.md)保留了对原始需求用例的引用。两个阶段共用操作和断言，分别登记执行结果。后续修改编辑逻辑时，研发可以沿着关联关系找到需要复核的验收标准。
+例如“修改待办标题”通过需求验收后，后续版本仍需检查标题能否保存。[回归用例 CASE-0017](../cases/regression/tasks/edit/CASE-0017.md)保留了对原始需求用例的引用。Playwright 脚本用 `caseKey` 注解关联这条回归用例。两个阶段分别记录执行结果。后续修改编辑逻辑时，研发可以沿着关联关系找到需要复核的验收标准。
 
 ## 每日回归
 
-FT 变更频繁，日常回归安排在正式环境。开发人员先在开发环境调试脚本，必要时在 FT 验证回归执行、报告导出和文档构建的完整流程。
+FT 变更频繁，日常回归安排在正式环境。先按[快速上手](quick-start.md#稳定回归)准备并排放置的 Hub 与 Regression，在 Regression 中调试。需要演练完整流程时，可以在 FT 执行回归、导出报告并构建 Hub。
 
 ```bash
-# 在 FT 演练，检查生成的报告站点
 pnpm ci:regression:ft
-pnpm docs:preview:ft
+pnpm --dir ../hub docs:preview:ft
 ```
 
-正式接入前，核对目标地址、脚本范围和账号权限。仅使用专用账号和隔离数据，避免真实交易、对外通知或改动用户数据。团队 CI 配置每日定时任务，记录被测版本，失败时通知脚本维护人。
+正式接入前，核对目标地址、脚本范围和账号权限。仅使用专用账号和隔离数据，避免真实交易、对外通知或改动用户数据。团队 CI 应记录被测版本，失败时通知脚本维护人。
+
+**使用 GitHub Actions** 时，先手动触发 Regression 的回归工作流，在开发环境验证。定时执行和报告回写均可单独配置，详见 [Regression 说明](https://github.com/caserelay/regression)。报告提交至 Hub 的 `main` 后由 Pages 工作流构建和发布。Pages 默认展示开发环境，发布正式环境报告需要设置 [CASERELAY_DOCS_ENV](site-config.md#文档配置)。
+
+**使用自建 CI** 时，在两个仓库分别安装依赖，以下命令从 Regression 根目录执行。
 
 ```bash
-# 正式环境的 CI 任务
+pnpm --dir ../hub install --frozen-lockfile
 pnpm install --frozen-lockfile
 pnpm exec playwright install --with-deps chromium
 pnpm ci:regression:prod
 ```
 
-当前 GitHub Pages 工作流只构建和发布 `development` 文档站。正式环境的定时任务、报告持久化、站点发布和失败通知需在团队 CI 中配置。
-
-报告导出成功后，即使用例失败也会构建文档站，并保留回归失败状态。若本轮报告不完整或导出失败，则跳过构建。部署步骤只发布本轮成功构建的 `.vitepress/dist/`。
+断言失败时仍会尝试导出报告并构建站点，命令保留失败状态。产物不完整或导出失败时跳过构建。保存 Hub 中的新报告和附件，部署时只发布本轮成功构建的 `hub/.vitepress/dist/`。
 
 重试后通过、跳过和运行错误分别列出，便于区分业务缺陷、环境波动和脚本问题。使用 HTTP Basic 认证时，通过运行环境注入凭据。当前配置会关闭网络跟踪，避免认证信息进入报告。
 
