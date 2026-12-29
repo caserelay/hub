@@ -62,7 +62,9 @@ pnpm docs:preview:prod
 
 `docs:dev`、`docs:build` 和 `docs:preview` 均优先使用 `--env`，其次读取 `NODE_ENV`，两者均未设置时使用 `development`。脚本通过 `NODE_CONFIG_ENV` 选择配置，保留 VitePress 自身的运行模式。预览只提供已构建的文件，请传入与构建时相同的环境。
 
-Hub 的 GitHub Pages 默认发布 `development`。要展示正式环境的报告，在 Hub 仓库的 Actions 变量中将 `CASERELAY_DOCS_ENV` 设为 `production`，再触发部署。工作流通过 `NODE_CONFIG` 设置 Pages 路径和当前仓库的编辑链接。本地开发仍使用 `/`。
+Hub 仅在推送到 `gh-pages` 分支时部署文档站。该分支存放源码，GitHub Actions 构建后将 `.vitepress/dist/` 发布到 GitHub Pages。工作流通过 `NODE_CONFIG` 设置 Pages 路径，并将「编辑此页」指向 `gh-pages` 分支。本地开发仍使用 `/`。
+
+默认展示 `development`。要展示正式环境的报告，将 Hub 仓库的 Actions 变量 `CASERELAY_DOCS_ENV` 设为 `production`，再将包含正式环境报告的源码推送到 `gh-pages`。
 
 ## 报告保留
 
@@ -78,7 +80,7 @@ Hub 的 GitHub Pages 默认发布 `development`。要展示正式环境的报告
 
 每个环境按完整用例路径独立统计。FT 中同一条用例一天执行 12 次，清理后保留最新 10 份。只有 3 份时，无论多久都保留。已完成批次按明细清理，汇总保留原始统计，移除的链接标为「已清理」。未完成批次、格式异常的记录和其他文档直接引用的报告受保护，实际份数可能超过上限。
 
-运行 `pnpm reports:clean:ft --dry-run` 预览 FT 清理清单，或用 `pnpm reports:clean:all --dry-run` 预览所有已配置环境。确认后去掉 `--dry-run` 执行删除。工作流每周一北京时间 03:00 执行全环境清理。
+运行 `pnpm reports:clean:ft --dry-run` 预览 FT 清理清单，或用 `pnpm reports:clean:all --dry-run` 预览所有已配置环境。确认后去掉 `--dry-run` 执行删除。清理工作流每周一北京时间 03:00 在 `main` 分支执行全环境清理，不会触发部署。
 
 ::: warning 构建会清理工作区
 `pnpm docs:build:ft` 在校验用例后、生成静态站点前，会直接删除 FT 环境中超出数量限制的报告和不再引用的关联附件。其他构建命令只清理各自的目标环境。开发服务与静态预览不执行清理。

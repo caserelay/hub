@@ -2,6 +2,6 @@
   "baseURL": "https://demo.playwright.dev/todomvc/#/",
   "docs": {
     "base": "/hub/",
-    "editPattern": "https://github.com/caserelay/hub/edit/main/docs/:path"
+    "editPattern": "https://github.com/caserelay/hub/edit/gh-pages/docs/:path"
   }
 }

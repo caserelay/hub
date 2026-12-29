@@ -50,7 +50,9 @@ pnpm docs:build:dev              # 校验用例、清理超限报告并构建
 pnpm docs:preview:dev            # 预览 .vitepress/dist/
 ```
 
-[GitHub Pages](.github/workflows/docs.yml) 在推送到 `main` 时发布站点，默认展示开发环境。可用 Actions 变量 `CASERELAY_DOCS_ENV` 选择发布环境。每次构建只包含所选环境的报告和附件。
+`gh-pages` 分支保留完整源码。只有推送到该分支时，[部署工作流](.github/workflows/docs.yml) 才会构建文档并将 `.vitepress/dist/` 发布到 GitHub Pages。要发布 `main` 上的更新，将变更合并到 `gh-pages` 并推送。
+
+在仓库 **Settings → Pages** 中选择 **GitHub Actions** 作为发布来源。默认展示 `development`，可通过 Actions 变量 `CASERELAY_DOCS_ENV` 切换环境。每次构建只包含所选环境的报告和附件。
 
 ## 版本发布
 
@@ -60,7 +62,7 @@ pnpm docs:preview:dev            # 预览 .vitepress/dist/
 pnpm release
 ```
 
-`changelogen` 更新 `package.json` 中的版本号和 `CHANGELOG.md`，创建发布提交和带注释的 Git 标签，再将两者推送到远程仓库。该命令不会发布到 npm，也不会创建 GitHub Release。推送到 `main` 后，GitHub Pages 工作流会自动构建并部署文档站。
+`changelogen` 更新 `package.json` 中的版本号和 `CHANGELOG.md`，创建发布提交和带注释的 Git 标签，再将两者推送到远程仓库。该命令不会发布到 npm，也不会创建 GitHub Release。发布版本到 `main` 不会触发文档部署。
 
 ## 许可
 

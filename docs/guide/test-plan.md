@@ -134,7 +134,7 @@ pnpm --dir ../hub docs:preview:ft
 
 正式接入前，核对目标地址、脚本范围和账号权限。仅使用专用账号和隔离数据，避免真实交易、对外通知或改动用户数据。团队 CI 应记录被测版本，失败时通知脚本维护人。
 
-**使用 GitHub Actions** 时，先手动触发 Regression 的回归工作流，在开发环境验证。定时执行和报告回写均可单独配置，详见 [Regression 说明](https://github.com/caserelay/regression)。报告提交至 Hub 的 `main` 后由 Pages 工作流构建和发布。Pages 默认展示开发环境，发布正式环境报告需要设置 [CASERELAY_DOCS_ENV](site-config.md#文档配置)。
+**使用 GitHub Actions** 时，先手动触发 Regression 的回归工作流，在开发环境验证。定时执行和报告回写均可单独配置，详见 [Regression 说明](https://github.com/caserelay/regression)。Regression 将报告回写到 Hub 的 `main` 分支。要更新线上文档站，将变更合并到 `gh-pages` 并推送。Pages 默认展示开发环境，发布正式环境报告需要设置 [CASERELAY_DOCS_ENV](site-config.md#文档配置)。
 
 **使用自建 CI** 时，在两个仓库分别安装依赖，以下命令从 Regression 根目录执行。
 
