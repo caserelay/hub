@@ -1,6 +1,6 @@
 {
   "name": "@caserelay/hub",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "A VitePress documentation hub for browsing CaseRelay test cases, business rules and environment-specific reports.",
   "private": true,
   "author": {
