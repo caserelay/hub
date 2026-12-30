@@ -1,38 +1,38 @@
 # 执行用例
 
-用 `run-case` 在指定环境执行 Markdown 用例。它负责筛选用例、安排批次和记录结果，`ego-browser` 负责在 Ego Lite 中操作页面。可以复测一条用例，也可以用 Jira 编号验收整张工单。需要复用登录状态时，见[指定账号](#指定账号)。
+用 `cr-run-case` 在指定环境执行 Markdown 用例。它负责筛选用例、安排批次和记录结果，`ego-browser` 负责在 Ego Lite 中操作页面。可以复测一条用例，也可以用 Jira 编号验收整张工单。需要复用登录状态时，见[指定账号](#指定账号)。
 
 ## 使用方法
 
-首次使用请先[安装 `run-case`](install.md)，再[安装 Ego Lite 并验证连接](../guide/quick-start.md#安装工具)。在 Agent 中打开项目根目录，以 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 的 `JJSTD-12345` 为例，按以下步骤操作。
+首次使用请先[安装 `cr-run-case`](install.md)，再[安装 Ego Lite 并验证连接](../guide/quick-start.md#安装工具)。在 Agent 中打开项目根目录，以 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 的 `JJSTD-12345` 为例，按以下步骤操作。
 
 1. **核对范围**。在「用例 → 需求验收」中搜索 `JJSTD-12345`，确认要验证[保存标题](../cases/jira/JJSTD-12345/CASE-0001.md)和[取消编辑](../cases/jira/JJSTD-12345/CASE-0002.md)。不确定会执行哪些用例时，先让 Agent 预览计划。
-2. **发起验收**。在对话中输入 `$run-case JJSTD-12345 --env ft --platform pc`。Agent 返回运行编号、环境、用例数和批数，随后创建独立 Space，逐条操作并保存证据。
+2. **发起验收**。在对话中输入 `$cr-run-case JJSTD-12345 --env ft --platform pc`。Agent 返回运行编号、环境、用例数和批数，随后创建独立 Space，逐条操作并保存证据。
 3. **核对结果**。打开 Agent 返回的报告，核对预期、实际表现和截图。缺陷修复后，用完整路径单独复测。发布前将 `ft` 换成 `pre`，重新发起整单验收。
 
-若用例分组配置了[业务规则](/guide/test-case-format#业务规则)，Agent 会在执行时自动带上该组的判断标准。跨组执行时各用例只使用所属分组的规则。恢复任务沿用原规则，修改规则后需新建任务才会生效。
+Agent 会按用例的 `rules` 读取[业务规则](/guide/test-case-format#业务规则)。用 `--rule` 为本次所有选中用例追加规则，可重复传入。每条用例按完整路径去重。恢复任务沿用启动时的快照。
 
 ## 使用示例
 
-以下指令发给 Agent。示例用 `$` 调用 Skill，也可在 Agent 的 Skill 菜单中选择 `run-case`，再用自然语言说明执行范围。各组条件可以组合。
+以下指令发给 Agent。示例用 `$` 调用 Skill，也可在 Agent 的 Skill 菜单中选择 `cr-run-case`，再用自然语言说明执行范围。各组条件可以组合。
 
 ### 执行范围
 
 | 使用场景 | 对话指令 |
 | --- | --- |
-| 单条编号 | `$run-case CASE-0014` |
-| 多条编号 | `$run-case CASE-0014 CASE-0015 CASE-0016` |
-| 完整路径 | `$run-case jira/JJSTD-12345/CASE-0001` |
-| 文件路径 | `$run-case docs/cases/regression/tasks/create/CASE-0014.md` |
-| 同号用例 | `$run-case jira/JJSTD-12345/CASE-0001 jira/JJSTD-12346/CASE-0001` |
-| 整张工单 | `$run-case JJSTD-12345` |
-| 多张工单 | `$run-case JJSTD-12345 JJSTD-12346` |
-| 业务目录 | `$run-case regression/tasks` |
-| 子功能目录 | `$run-case regression/tasks/edit` |
-| 跨阶段选取 | `$run-case jira/JJSTD-12345/CASE-0001 regression/tasks/edit/CASE-0017` |
-| 需求验收 | `$run-case jira` |
-| 稳定回归 | `$run-case regression` |
-| 全部用例 | `$run-case all` |
+| 单条编号 | `$cr-run-case CASE-0014` |
+| 多条编号 | `$cr-run-case CASE-0014 CASE-0015 CASE-0016` |
+| 完整路径 | `$cr-run-case jira/JJSTD-12345/CASE-0001` |
+| 文件路径 | `$cr-run-case docs/cases/regression/tasks/create/CASE-0014.md` |
+| 同号用例 | `$cr-run-case jira/JJSTD-12345/CASE-0001 jira/JJSTD-12346/CASE-0001` |
+| 整张工单 | `$cr-run-case JJSTD-12345` |
+| 多张工单 | `$cr-run-case JJSTD-12345 JJSTD-12346` |
+| 业务目录 | `$cr-run-case regression/tasks` |
+| 子功能目录 | `$cr-run-case regression/tasks/edit` |
+| 跨阶段选取 | `$cr-run-case jira/JJSTD-12345/CASE-0001 regression/tasks/edit/CASE-0017` |
+| 需求验收 | `$cr-run-case jira` |
+| 稳定回归 | `$cr-run-case regression` |
+| 全部用例 | `$cr-run-case all` |
 
 从用例页面点击编号即可复制完整路径。短编号匹配多条时，Agent 会列出候选路径请你确认。多个目标按完整路径去重，`relatedCases` 中的关联用例不会自动加入。这里的稳定回归由 Agent 操作浏览器，定时运行 Playwright 脚本见[每日回归](../guide/quick-start.md#每日回归)。
 
@@ -40,14 +40,14 @@
 
 | 使用场景 | 对话指令 |
 | --- | --- |
-| 指定阶段 | `$run-case --stage jira` |
-| 单个标签 | `$run-case --tag 编辑` |
-| 任一标签 | `$run-case --tag 编辑 --tag 删除` |
-| 指定分类 | `$run-case --category tasks` |
-| 任一分类 | `$run-case --category tasks --category unclassified` |
-| 目录内筛选 | `$run-case regression/tasks --tag 新增` |
-| 组合筛选 | `$run-case --stage regression --category tasks --tag 编辑 --tag 删除 --platform pc` |
-| 自然语言 | `$run-case 在 FT 执行稳定回归中带有编辑或删除标签的 PC 用例，每批 2 条。` |
+| 指定阶段 | `$cr-run-case --stage jira` |
+| 单个标签 | `$cr-run-case --tag 编辑` |
+| 任一标签 | `$cr-run-case --tag 编辑 --tag 删除` |
+| 指定分类 | `$cr-run-case --category tasks` |
+| 任一分类 | `$cr-run-case --category tasks --category unclassified` |
+| 目录内筛选 | `$cr-run-case regression/tasks --tag 新增` |
+| 组合筛选 | `$cr-run-case --stage regression --category tasks --tag 编辑 --tag 删除 --platform pc` |
+| 自然语言 | `$cr-run-case 在 FT 执行稳定回归中带有编辑或删除标签的 PC 用例，每批 2 条。` |
 
 标签和分类按完整名称匹配，可替换成[标签页](../tags/index.md)和[分类页](../categories/index.md)中的实际值。重复的同类条件满足任意一项即可，不同条件要同时满足。例如上面的组合筛选只运行稳定回归中分类为 `tasks`、平台包含 PC、带有「编辑」或「删除」标签的用例。
 
@@ -57,29 +57,38 @@
 
 | 使用场景 | 对话指令 |
 | --- | --- |
-| 本地演练 | `$run-case CASE-0014 --env development` |
-| 提测验收 | `$run-case JJSTD-12345 --env ft` |
-| 环境简写 | `$run-case JJSTD-12345 ft` |
-| 发布验收 | `$run-case JJSTD-12345 --env pre` |
-| 仅 PC 端 | `$run-case regression --platform pc --env ft` |
-| 仅 MB 端 | `$run-case --platform mb --env ft` |
-| 双端验证 | `$run-case 在 FT 分别建立 PC 和 MB 两轮任务，执行各自适用的需求验收用例。` |
+| 本地演练 | `$cr-run-case CASE-0014 --env development` |
+| 提测验收 | `$cr-run-case JJSTD-12345 --env ft` |
+| 环境简写 | `$cr-run-case JJSTD-12345 ft` |
+| 发布验收 | `$cr-run-case JJSTD-12345 --env pre` |
+| 仅 PC 端 | `$cr-run-case regression --platform pc --env ft` |
+| 仅 MB 端 | `$cr-run-case --platform mb --env ft` |
+| 双端验证 | `$cr-run-case 在 FT 分别建立 PC 和 MB 两轮任务，执行各自适用的需求验收用例。` |
 
 - **环境**。每轮使用一个环境。省略 `--env` 时沿用 `NODE_ENV`，未设置时使用 `development`。只有明确指定并授权后才能在生产环境执行。详见[环境配置](../guide/site-config.md)。
-- **适用范围**。用例未填 `environments` 或留空时适用于所有环境。分批前会跳过不适用的用例并列出路径，全部不适用时停止。此限制只对 `run-case` 生效。
+- **适用范围**。用例未填 `environments` 或留空时适用于所有环境。分批前会跳过不适用的用例并列出路径，全部不适用时停止。此限制只对 `cr-run-case` 生效。
 - **平台**。每轮最多指定一个平台。指定后，未标注平台的用例不参与。省略时每条只执行一次，双端优先 PC，未标注时沿用当前浏览器。移动端执行需注明真机或模拟条件。没有匹配的 MB 用例时不会创建任务，设备条件不满足时记为 `BLOCKED`。
+
+### 追加规则
+
+```text
+$cr-run-case JJSTD-12345 --rule tasks/RULE-0001
+$cr-run-case regression/tasks/remove --rule tasks/RULE-0001 --rule tasks/RULE-0002
+```
+
+以上命令展示参数写法。执行前请确认所选规则适用于整批用例。追加规则不会写回用例。
 
 ### 分批续跑
 
 | 使用场景 | 对话指令 |
 | --- | --- |
-| 仅看计划 | `$run-case 只预览 FT 环境中 JJSTD-12345 的 PC 用例和分批计划，不执行。` |
-| 调整批量 | `$run-case regression --env ft --batch-size 3` |
-| 单条分批 | `$run-case JJSTD-12345 --env ft --batch-size 1` |
-| 查询任务 | `$run-case --status` |
-| 查看进度 | `$run-case --status 2026-12-21_100000_ab12cd34` |
-| 指定续跑 | `$run-case --resume 2026-12-21_100000_ab12cd34` |
-| 省略编号 | `$run-case --resume` |
+| 仅看计划 | `$cr-run-case 只预览 FT 环境中 JJSTD-12345 的 PC 用例和分批计划，不执行。` |
+| 调整批量 | `$cr-run-case regression --env ft --batch-size 3` |
+| 单条分批 | `$cr-run-case JJSTD-12345 --env ft --batch-size 1` |
+| 查询任务 | `$cr-run-case --status` |
+| 查看进度 | `$cr-run-case --status 2026-12-21_100000_ab12cd34` |
+| 指定续跑 | `$cr-run-case --resume 2026-12-21_100000_ab12cd34` |
+| 省略编号 | `$cr-run-case --resume` |
 
 默认每批 5 条，`--batch-size` 可设为任意正整数。Agent 逐条执行并登记结果，每批结束时简报进度，自动继续下一批。个别用例失败或阻塞时，其他独立用例仍会继续执行。
 
@@ -89,7 +98,7 @@
 在 Agent 中输入以下指令，核对目标环境、匹配用例和批次。预览不会创建任务或启动浏览器。
 
 ```text
-run-case --stage jira --tag 编辑 --env ft 只预览计划，不执行。
+cr-run-case --stage jira --tag 编辑 --env ft 只预览计划，不执行。
 ```
 :::
 
@@ -100,7 +109,7 @@ run-case --stage jira --tag 编辑 --env ft 只预览计划，不执行。
 **单条复测**。在 FT 验证按 Enter 保存待办标题。
 
 ```text
-$run-case jira/JJSTD-12345/CASE-0001 --env ft --platform pc
+$cr-run-case jira/JJSTD-12345/CASE-0001 --env ft --platform pc
 请用 $ego-browser 在 qa@example.com 这个 Profile 下新建独立 Space 执行。
 如果待办列表已有数据，请保留原数据并报告阻塞。完成后返回单条报告链接。
 ```
@@ -112,7 +121,7 @@ $run-case jira/JJSTD-12345/CASE-0001 --env ft --platform pc
 **整单验收**。在 PRE 验证同一需求下的全部 PC 用例。
 
 ```text
-$run-case JJSTD-12345 --env pre --platform pc
+$cr-run-case JJSTD-12345 --env pre --platform pc
 请用 $ego-browser 在 qa@example.com 这个 Profile 下为本轮新建独立 Space。
 逐条核对前置条件，执行结束后只关闭本轮新建的 Space，并返回批次汇总链接。
 ```
@@ -122,7 +131,7 @@ $run-case JJSTD-12345 --env pre --platform pc
 ![整单验收示例：JJSTD-12345 在 PRE 环境执行两条 PC 用例，按 Enter 保存和按 Escape 取消均通过](./images/run-jira.png)
 
 ::: tip 独立 Space 也可能共享登录状态
-Profile 决定使用哪份浏览器数据。独立 Space 将测试页面与已有标签页分开，但同一 Profile 下的站点可能共享登录状态和本地数据。若被测站点需要登录，先确认当前登录的是目标测试账号。断点续跑时，在 `$run-case --resume <运行编号>` 后另起一行写明原 Profile。
+Profile 决定使用哪份浏览器数据。独立 Space 将测试页面与已有标签页分开，但同一 Profile 下的站点可能共享登录状态和本地数据。若被测站点需要登录，先确认当前登录的是目标测试账号。断点续跑时，在 `$cr-run-case --resume <运行编号>` 后另起一行写明原 Profile。
 :::
 
 ## 查看报告

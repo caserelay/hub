@@ -44,6 +44,7 @@ export function createThemeConfig(editPattern: string): DocsTheme {
           { text: '全部用例', link: '/cases/' },
           { text: '需求验收', link: '/cases/jira/' },
           { text: '稳定回归', link: '/cases/regression/' },
+          { text: '业务规则', link: '/rules/' },
           { text: '标签', link: '/tags/' },
           { text: '分类', link: '/categories/' },
           { text: '归档', link: '/archive/' },

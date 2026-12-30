@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { reportLabel } from '#@/shared/report-detail.ts'
 import { formatTime } from '#@/shared/report-execution-time.ts'
 import { data as reports } from '#@/theme/data/case-reports.data.ts'
 import labels from '#@@/docs/cases/regression/_sidebar.json'
@@ -27,21 +28,31 @@ const names: Record<string, string> = labels
 function collect(section: string): Row[] {
   return reports
     .filter((item) => item.stage === section)
-    .map(({ title, url, caseKey, status, tool, executedAt }) => {
-      const [, group, sub] = caseKey?.split('/') ?? []
-      const label =
-        section === 'regression'
-          ? [names[group] ?? group, names[group + '/' + sub] ?? sub].join(' / ')
-          : (group ?? '')
-      return {
-        title,
-        url,
-        status,
-        executedAt,
-        label,
-        detail: [caseKey?.split('/').at(-1), tool].filter(Boolean).join(' · '),
-      }
-    })
+    .map(
+      ({ title, url, caseKey, status, tool, executedAt, originalBatchId }) => {
+        const [, group, sub] = caseKey?.split('/') ?? []
+        const label =
+          section === 'regression'
+            ? [names[group] ?? group, names[group + '/' + sub] ?? sub].join(
+                ' / ',
+              )
+            : (group ?? '')
+        return {
+          title,
+          url,
+          status,
+          executedAt,
+          label,
+          detail: [
+            caseKey?.split('/').at(-1),
+            originalBatchId ? '复测' : undefined,
+            tool,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        }
+      },
+    )
 }
 const playback: Row[] = runs.map((run) => ({
   label: '',
@@ -78,7 +89,14 @@ const matching = computed(() => {
   return (current.value?.rows ?? []).filter(
     (row) =>
       !term ||
-      [row.label, row.title, row.detail, row.status, row.executedAt]
+      [
+        row.label,
+        row.title,
+        row.detail,
+        row.status,
+        reportLabel(row.status),
+        row.executedAt,
+      ]
         .join(' ')
         .toLowerCase()
         .includes(term),
@@ -200,13 +218,15 @@ onUnmounted(() => window.removeEventListener('popstate', readQuery))
             v-if="row.status"
             size="small"
             :type="
-              row.status === 'PASS'
-                ? 'success'
-                : row.status === 'FAIL'
-                  ? 'danger'
-                  : 'warning'
+              row.status === 'CANCELLED'
+                ? 'info'
+                : row.status === 'PASS'
+                  ? 'success'
+                  : row.status === 'FAIL'
+                    ? 'danger'
+                    : 'warning'
             "
-            >{{ row.status }}</ElTag
+            >{{ reportLabel(row.status) }}</ElTag
           >
           <time class="meta" title="北京时间">{{
             formatTime(row.executedAt)

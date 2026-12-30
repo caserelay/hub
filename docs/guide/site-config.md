@@ -1,6 +1,6 @@
 # 站点和环境
 
-站点和环境配置统一放在 Hub 项目的 `config/env/`。Hub 按环境发布报告。`run-case` 从当前项目读取测试入口，[Regression](https://github.com/caserelay/regression) 默认读取相邻的 `../hub/`，也可以通过 `CASERELAY_PROJECT` 指定项目根目录。
+站点和环境配置统一放在 Hub 项目的 `config/env/`。Hub 按环境发布报告。`cr-run-case` 从当前项目读取测试入口，[Regression](https://github.com/caserelay/regression) 默认读取相邻的 `../hub/`，也可以通过 `CASERELAY_PROJECT` 指定项目根目录。
 
 ## 配置文件
 
@@ -90,10 +90,10 @@ Hub 仅在推送到 `gh-pages` 分支时部署文档站。该分支存放源码�
 
 在 Regression 中运行 `pnpm test:e2e:ft --list`，核对站点、环境和入口地址。此命令只列出测试，不启动浏览器。
 
-使用 [run-case](../skills/run.md) 时，在 Agent 对话中预览计划。
+使用 [cr-run-case](../skills/run.md) 时，在 Agent 对话中预览计划。
 
 ```text
-run-case JJSTD-12345 --env ft 只查看目标地址和用例清单，不执行。
+cr-run-case JJSTD-12345 --env ft 只查看目标地址和用例清单，不执行。
 ```
 
 ## 切换环境
@@ -118,7 +118,7 @@ run-case JJSTD-12345 --env ft 只查看目标地址和用例清单，不执行�
 | 预发布 | `pnpm test:regression:pre` | `pnpm reports:clean:pre --dry-run` |
 | 正式 | `pnpm test:regression:prod` | `pnpm reports:clean:prod --dry-run` |
 
-可追加 Playwright 参数，例如 `pnpm test:regression:ft --grep CASE-0018` 只执行匹配的回归脚本。需求验收使用 `run-case`，续跑和登记结果时自动沿用原任务环境。
+可追加 Playwright 参数，例如 `pnpm test:regression:ft --grep CASE-0018` 只执行匹配的回归脚本。需求验收使用 `cr-run-case`，续跑和登记结果时自动沿用原任务环境。
 
 ## 目录结构
 
@@ -126,7 +126,7 @@ run-case JJSTD-12345 --env ft 只查看目标地址和用例清单，不执行�
 
 例如，执行 FT 回归后，使用 `pnpm docs:dev:ft` 查看报告。构建时只发布所选环境的报告和附件。预览读取最近一次构建产物，切换环境时先执行对应构建命令，例如 `pnpm docs:build:pre` 后再运行 `pnpm docs:preview:pre`。
 
-- 新建用例默认适用于所有环境。需要限制时在 Frontmatter 填写 `environments: [ft]`，仅对 `run-case` 生效。
-- 使用验收 Skill 时可以显式指定环境，例如 `run-case jira/JJSTD-12345/CASE-0001 pre`。执行前核对用例适用范围。
+- 新建用例默认适用于所有环境。需要限制时在 Frontmatter 填写 `environments: [ft]`，仅对 `cr-run-case` 生效。
+- 使用验收 Skill 时可以显式指定环境，例如 `cr-run-case jira/JJSTD-12345/CASE-0001 pre`。执行前核对用例适用范围。
 - 切换站点时，开发人员在 Regression 的 `tests/e2e/` 中调整操作、定位器和断言，并通过 `caseKey` 注解关联 Hub 的用例。Playwright 执行时独立于 Markdown 的环境限制。
 - 在 Regression 中运行 `pnpm reports:playwright` 可单独导出上次的本地结果。导出使用报告记录的环境。下一轮测试会覆盖临时产物。

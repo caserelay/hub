@@ -40,5 +40,7 @@ declare module 'vue' {
     ReportDetail: typeof import('./../theme/components/ReportDetail.vue')['default']
     ReportList: typeof import('./../theme/components/ReportList.vue')['default']
     RuleDetail: typeof import('./../theme/components/RuleDetail.vue')['default']
+    RuleLibrary: typeof import('./../theme/components/RuleLibrary.vue')['default']
+    RuleLinks: typeof import('./../theme/components/RuleLinks.vue')['default']
   }
 }

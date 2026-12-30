@@ -1,14 +1,38 @@
 <script setup lang="ts">
-import { readReport } from '#@/shared/report-detail.ts'
+import { readReport, reportLabel } from '#@/shared/report-detail.ts'
 import { formatTime } from '#@/shared/report-execution-time.ts'
+
+import { data as catalog } from '#@/theme/data/cases.data.ts'
+import { data as reports } from '#@/theme/data/case-reports.data.ts'
+import { reportHistory } from '#@/shared/report-history.ts'
 
 const { frontmatter, page } = useData()
 const report = computed(() =>
   readReport(
     frontmatter.value,
     page.value.relativePath.split('/').slice(3).join('/'),
+    reports,
   ),
 )
+const relatedCase = computed(() =>
+  catalog.cases.find((item) => item.caseKey === report.value.caseKey),
+)
+const linked = computed(() => reportHistory(report.value, reports))
+interface RuleSnapshot {
+  key: string
+  title: string
+  body: string
+}
+const snapshots = computed<RuleSnapshot[]>(() => {
+  const entries: unknown = frontmatter.value.ruleSnapshots
+  if (!Array.isArray(entries)) return []
+  return entries.filter(
+    (item) =>
+      typeof item?.key === 'string' &&
+      typeof item.title === 'string' &&
+      typeof item.body === 'string',
+  )
+})
 const preview = ref('')
 function showImage(event: MouseEvent) {
   const img = event.target
@@ -27,11 +51,20 @@ const section = computed(() =>
       : '批量验收汇总',
 )
 function tone(status?: string) {
-  return status === 'PASS'
-    ? 'success'
-    : status === 'FAIL'
-      ? 'danger'
-      : 'warning'
+  return status === 'CANCELLED'
+    ? 'info'
+    : status === 'PASS'
+      ? 'success'
+      : status === 'FAIL'
+        ? 'danger'
+        : 'warning'
+}
+const alerts: Record<string, string> = {
+  FAIL: '执行失败',
+  ERROR: '执行异常',
+  BLOCKED: '执行受阻',
+  UNKNOWN: '待核实',
+  CANCELLED: '已中断',
 }
 const images = computed(() => {
   const dir = page.value.relativePath.slice(
@@ -83,18 +116,38 @@ onUnmounted(() => {
     <div class="title-line">
       <h1 id="overview">{{ report.title }}</h1>
       <ElTag v-if="report.status" size="large" :type="tone(report.status)">{{
-        report.status
+        reportLabel(report.status)
       }}</ElTag>
     </div>
     <ElAlert
-      v-if="report.status === 'FAIL' || report.status === 'BLOCKED'"
-      :title="report.status === 'FAIL' ? '执行失败' : '执行受阻'"
+      v-if="report.status && alerts[report.status]"
+      :title="alerts[report.status]"
       :type="report.status === 'FAIL' ? 'error' : 'warning'"
       :description="report.failure"
       show-icon
       :closable="false"
     />
     <ElDescriptions :column="compact ? 1 : 2" border>
+      <ElDescriptionsItem v-if="linked?.plan" label="整单结论" :span="2">
+        <div class="run-links">
+          <ElTag
+            :type="
+              linked.label === '通过'
+                ? 'success'
+                : linked.label === '未通过'
+                  ? 'danger'
+                  : 'warning'
+            "
+            >{{ linked.label }}</ElTag
+          >
+          <span>{{ linked.summary }}</span>
+          <a
+            v-if="report.caseKey || report.originalBatchId"
+            :href="withBase(linked.plan.url)"
+            >查看原批次</a
+          >
+        </div>
+      </ElDescriptionsItem>
       <ElDescriptionsItem v-if="report.id" label="测试阶段">{{
         section
       }}</ElDescriptionsItem>
@@ -132,12 +185,18 @@ onUnmounted(() => {
           >北京时间</span
         ></ElDescriptionsItem
       >
-      <ElDescriptionsItem v-if="report.progress" label="执行进度" :span="2">{{
-        report.progress
-      }}</ElDescriptionsItem>
-      <ElDescriptionsItem v-if="report.summary" label="结果汇总" :span="2">{{
-        report.summary
-      }}</ElDescriptionsItem>
+      <ElDescriptionsItem
+        v-if="report.progress"
+        :label="linked?.plan ? '本轮进度' : '执行进度'"
+        :span="2"
+        >{{ report.progress }}</ElDescriptionsItem
+      >
+      <ElDescriptionsItem
+        v-if="report.summary"
+        :label="linked?.plan ? '本轮结果' : '结果汇总'"
+        :span="2"
+        >{{ report.summary }}</ElDescriptionsItem
+      >
       <ElDescriptionsItem
         v-if="report.actualResult"
         label="实际结果"
@@ -147,7 +206,60 @@ onUnmounted(() => {
       <ElDescriptionsItem v-if="report.evidence" label="证据" :span="2">{{
         report.evidence
       }}</ElDescriptionsItem>
+      <ElDescriptionsItem
+        v-if="report.cleanupIssue"
+        label="清理异常"
+        :span="2"
+        >{{ report.cleanupIssue }}</ElDescriptionsItem
+      >
+      <ElDescriptionsItem v-if="snapshots.length" label="执行规则" :span="2">
+        <details
+          v-for="rule in snapshots"
+          :key="rule.key"
+          class="rule-snapshot"
+        >
+          <summary>{{ rule.title }} · {{ rule.key }}</summary>
+          <div>{{ rule.body }}</div>
+        </details>
+      </ElDescriptionsItem>
     </ElDescriptions>
+    <section v-if="linked && linked.history.length > 1" class="run-list">
+      <h2>复测历史</h2>
+      <a
+        v-for="(attempt, i) in linked.history"
+        :key="attempt.url"
+        :href="withBase(attempt.url)"
+        :aria-current="attempt.batchId === report.batchId ? 'page' : undefined"
+      >
+        <span>{{ i ? '第 ' + i + ' 次复测' : '首次执行' }}</span>
+        <ElTag :type="tone(attempt.status)" size="small">{{
+          reportLabel(attempt.status)
+        }}</ElTag>
+        <small v-if="attempt.batchId === report.batchId">当前报告</small>
+        <time>{{ formatTime(attempt.executedAt) }}</time>
+      </a>
+    </section>
+    <section v-if="!report.caseKey && linked?.cases.length" class="run-list">
+      <h2>用例结果</h2>
+      <div v-for="row in linked.cases" :key="row.key">
+        <span>{{ row.first?.title ?? row.key }}</span>
+        <a v-if="row.first" :href="withBase(row.first.url)"
+          >首次执行
+          <ElTag :type="tone(row.first.status)" size="small">{{
+            reportLabel(row.first.status)
+          }}</ElTag></a
+        >
+        <span v-else>未执行</span>
+        <a
+          v-if="row.latest && row.latest !== row.first"
+          :href="withBase(row.latest.url)"
+          >最新复测
+          <ElTag :type="tone(row.latest.status)" size="small">{{
+            reportLabel(row.latest.status)
+          }}</ElTag></a
+        >
+      </div>
+    </section>
     <ElImageViewer
       v-if="preview"
       :url-list="[preview]"
@@ -211,11 +323,8 @@ onUnmounted(() => {
         </figure>
       </div>
     </section>
-    <div v-if="report.caseKey || report.actions.length" class="actions">
-      <ElButton
-        v-if="report.caseKey"
-        tag="a"
-        :href="withBase('/cases/' + report.caseKey + '.html')"
+    <div v-if="relatedCase || report.actions.length" class="actions">
+      <ElButton v-if="relatedCase" tag="a" :href="withBase(relatedCase.url)"
         >查看关联用例</ElButton
       >
       <ElButton
@@ -362,6 +471,49 @@ onUnmounted(() => {
   }
   .actions .el-button {
     flex: 1 1 auto;
+  }
+}
+.run-links,
+.run-list > :is(a, div) {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+.run-list {
+  margin-top: 24px;
+  > :is(a, div) {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--vp-c-divider);
+    font-size: 14px;
+  }
+  > div > span:first-child,
+  time {
+    margin-right: auto;
+  }
+  time {
+    margin-left: auto;
+    margin-right: 0;
+  }
+  time,
+  small {
+    color: var(--vp-c-text-2);
+  }
+  a[aria-current] {
+    font-weight: 600;
+    color: var(--vp-c-text-1);
+  }
+}
+.rule-snapshot {
+  overflow-wrap: anywhere;
+  summary {
+    cursor: pointer;
+    color: var(--vp-c-brand-1);
+  }
+  > div {
+    white-space: pre-wrap;
+    padding: 8px 0;
+    line-height: 1.7;
   }
 }
 </style>

@@ -4,7 +4,7 @@ import { getFileModifiedTime } from '#@/shared/document-timestamps.ts'
 import { reportRoute } from '#@/shared/report-scope.ts'
 
 export function detailType(path: string) {
-  if (path.startsWith('rules/')) return 'rule'
+  if (path.startsWith('rules/') && path !== 'rules/index.md') return 'rule'
   if (/^cases\/(jira|regression)\/.+\/CASE-\d+\.md$/.test(path)) return 'case'
   if (path.startsWith(reportRoute.slice(1))) return 'report'
 }

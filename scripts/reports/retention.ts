@@ -10,6 +10,7 @@ import {
 } from 'node:fs'
 import { join, posix } from 'node:path'
 import { casePattern } from '#@/shared/case-frontmatter.ts'
+import { reportStatuses } from '#@/shared/report-detail.ts'
 import { validName } from '#@@/config/environment.ts'
 
 interface Policy {
@@ -92,6 +93,8 @@ function buildPlan(root: string, environment: string, policy: Policy) {
   const history = new Map<string, { file: string; time: number }[]>()
   const completed = new Map<string, string>()
   const batches = new Map<string, string[]>()
+  const retests = new Map<string, string[]>()
+  const planned = new Set<string>()
   for (const file of files(root, 'docs', true)) {
     const text = readFileSync(join(root, file), 'utf8')
     const { paths, fields: m } = links(file, text)
@@ -130,20 +133,35 @@ function buildPlan(root: string, environment: string, policy: Policy) {
         m.completed === m.total
       )
         completed.set(file, text)
+      if (Array.isArray(m.caseKeys)) planned.add(file)
       continue
     }
     if (
       !match ||
       !casePattern.test(match[1]) ||
       m.caseKey !== match[1] ||
-      !['PASS', 'FAIL', 'BLOCKED', 'FLAKY'].includes(String(m.status))
+      !reportStatuses.has(String(m.status))
     )
       continue
     if (/_[a-f0-9]{8}$/.test(match[2]) && m.batchId !== match[2]) continue
+    // 保留下来的复测须能打开原始报告。用例和批次编号均通过路径校验后再记录引用。
+    if (
+      typeof m.originalBatchId === 'string' &&
+      /^\d{4}-\d\d-\d\d_\d{6}_[a-f0-9]{8}$/.test(m.originalBatchId)
+    ) {
+      const original = base + match[1] + '_' + m.originalBatchId + '.md'
+      paths.add(original)
+      const attempts = retests.get(original) ?? []
+      attempts.push(file)
+      retests.set(original, attempts)
+    }
     const list = history.get(match[1]) ?? []
     list.push({ file, time })
     history.set(match[1], list)
   }
+  // 仍可查看的原批次也要保留复测，避免清理后整单结论回退。
+  for (const [original, attempts] of retests)
+    for (const attempt of attempts) refs.get(original)?.add(attempt)
   const historyFiles = new Set<string>()
   for (const list of history.values()) {
     for (const { file } of list) historyFiles.add(file)
@@ -161,7 +179,8 @@ function buildPlan(root: string, environment: string, policy: Policy) {
     candidates.add(summary)
     for (const file of group) {
       refs.get(file)!.add(summary)
-      if (text.includes(detailLink(summary, file))) targets.delete(file)
+      if (!planned.has(summary) && text.includes(detailLink(summary, file)))
+        targets.delete(file)
       else targets.add(file)
     }
   }

@@ -8,7 +8,8 @@ export default createContentLoader('rules/**/*.md', {
   transform(pages) {
     const rules: typeof data = {}
     for (const { url, src } of pages) {
-      const folder = url
+      if (url === '/rules/' || url === '/rules/index.html') continue
+      const folder = decodeURIComponent(url)
         .slice('/rules/'.length)
         .replace(/\.html$/, '')
         .replace(/\/$/, '/index')

@@ -40,7 +40,7 @@ pnpm docs:dev:ft
 npx skills add caserelay/skills
 ```
 
-`prd-to-test-cases` 负责编写用例，`run-case` 负责安排验收和记录结果。浏览器操作由 `ego-browser` 和 Ego Lite 完成。
+`cr-prd-to-test-cases` 负责编写用例，`cr-run-case` 负责安排验收和记录结果。浏览器操作由 `ego-browser` 和 Ego Lite 完成。
 
 ### 安装工具
 
@@ -66,12 +66,12 @@ npx skills add caserelay/skills
 npx skills add citrolabs/ego-lite --skill ego-browser
 ```
 
-如果缺少 `run-case`，在 Hub 根目录运行 `npx skills add caserelay/skills --skill run-case`，选中正在用的 Agent 后新建对话。
+如果缺少 `cr-run-case`，在 Hub 根目录运行 `npx skills add caserelay/skills --skill cr-run-case`，选中正在用的 Agent 后新建对话。
 :::
 
 ### 验证连接
 
-在 Agent 中打开 Hub 根目录，确认能找到 `ego-browser` 和 `run-case`，然后在对话框中发送以下指令。
+在 Agent 中打开 Hub 根目录，确认能找到 `ego-browser` 和 `cr-run-case`，然后在对话框中发送以下指令。
 
 ```text
 使用 ego-browser Skill 在 Ego Lite 的新任务空间打开 https://demo.playwright.dev/todomvc/#/
@@ -85,7 +85,7 @@ npx skills add citrolabs/ego-lite --skill ego-browser
 在「用例 → 需求验收」中搜索 `JJSTD-12345`。这个演示需求已有两条 PC 用例，分别验证[按 Enter 保存](../cases/jira/JJSTD-12345/CASE-0001.md)和[按 Escape 取消](../cases/jira/JJSTD-12345/CASE-0002.md)。核对预期结果后，在 **AI Agent 对话框**中输入以下指令。
 
 ```text
-run-case JJSTD-12345 --env ft --platform pc
+cr-run-case JJSTD-12345 --env ft --platform pc
 ```
 
 Agent 会依次执行两条用例并保存证据。在本地文档站打开「报告 → 批次汇总」查看本轮结果，点击单条报告对照预期与实际表现。
@@ -95,7 +95,7 @@ Agent 会依次执行两条用例并保存证据。在本地文档站打开「�
 如果取消编辑后仍保存了新标题，测试人员在 Google 表格登记缺陷。开发人员修复并重新部署后，在 Agent 中输入完整用例路径，单独复测这一条。
 
 ```text
-run-case jira/JJSTD-12345/CASE-0002 --env ft --platform pc
+cr-run-case jira/JJSTD-12345/CASE-0002 --env ft --platform pc
 ```
 
 单独复测一条用例时，直接打开 Agent 返回的报告链接，无需查找批次汇总。
@@ -103,7 +103,7 @@ run-case jira/JJSTD-12345/CASE-0002 --env ft --platform pc
 复测通过后关闭缺陷，未通过则补充证据并交回开发人员。汇总本轮结果和剩余风险。
 
 ::: details 任务中断了怎么办？
-在 Agent 中输入 `run-case --status` 查询运行编号，再用 `run-case --resume <运行编号>` 继续未完成的用例。已登记的失败用例会跳过，复测时请像上面那样单独发起新任务。
+在 Agent 中输入 `cr-run-case --status` 查询运行编号，再用 `cr-run-case --resume <运行编号>` 继续未完成的用例。已登记的失败用例会跳过，复测时请像上面那样单独发起新任务。
 :::
 
 ### 发布验收
@@ -111,7 +111,7 @@ run-case jira/JJSTD-12345/CASE-0002 --env ft --platform pc
 发布候选版本部署到 PRE 后，在本地 Agent 中复用同一组需求用例，发起新一轮验收。
 
 ```text
-run-case JJSTD-12345 --env pre --platform pc
+cr-run-case JJSTD-12345 --env pre --platform pc
 ```
 
 只验证关键路径时，可将需求编号换成完整用例路径。停止 FT 文档服务后运行 `pnpm docs:dev:pre` 查看 PRE 报告。将两轮结论、剩余风险和团队可访问的报告链接回填 Jira。
@@ -153,5 +153,5 @@ pnpm --dir ../hub docs:preview:ft
 ## 后续阅读
 
 - [配置自己的站点](./site-config.md) — 修改站点名和各环境的入口地址，并按实际业务调整示例用例与脚本。
-- [生成需求用例](../skills/write.md) — 向 Agent 提供可访问的 Jira 需求或 PRD，通过 `prd-to-test-cases` 生成用例并审核。
+- [生成需求用例](../skills/write.md) — 向 Agent 提供可访问的 Jira 需求或 PRD，通过 `cr-prd-to-test-cases` 生成用例并审核。
 - [关联回归用例](./test-case-format.md) — 用 `relatedCases` 关联原验收用例，在 Playwright 注解中填写回归用例的 `caseKey`。

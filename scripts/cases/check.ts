@@ -1,3 +1,5 @@
+import { checkLibrary } from './rules.ts'
+import { readRuleKeys } from '#@/shared/business-rules.ts'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { readFrontmatter } from '#@@/scripts/frontmatter.ts'
@@ -10,6 +12,7 @@ const directoryFormat =
 
 function run() {
   const errors: string[] = []
+  const ruleKeys = checkLibrary(root, errors)
 
   const entries = !existsSync(casesDir)
     ? []
@@ -49,10 +52,11 @@ function run() {
     }
 
     try {
-      readCaseFrontmatter(readFrontmatter(readFileSync(file, 'utf8')), [
-        ...folder.split('/'),
-        id,
-      ])
+      const fields = readFrontmatter(readFileSync(file, 'utf8'))
+      for (const key of readRuleKeys(fields.rules))
+        if (!ruleKeys.has(key))
+          errors.push(path + '：业务规则不存在或无效：' + key)
+      readCaseFrontmatter(fields, [...folder.split('/'), id])
     } catch (error) {
       errors.push(path + '：' + String(error))
     }

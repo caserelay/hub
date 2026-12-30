@@ -68,9 +68,10 @@ Frontmatter 位于文件顶部的两行 `---` 之间。**只有 `title` 必填**
 | `jiraId` | 字符串 | 稳定回归用例关联的 Jira 编号。需求验收用例自动从目录名读取 |
 | `jiraUrl` | URL | 指向对应 Jira 需求的完整 HTTP 或 HTTPS 地址 |
 | `jiraNote` | 字符串 | 显示在 Jira 编号旁的补充说明 |
+| `rules` | 字符串数组 | 可选的默认[业务规则](#业务规则)，如 `[tasks/RULE-0001]` |
 | `relatedCases` | 字符串数组 | 填写关联用例的完整 `caseKey`。支持同阶段和跨阶段关联，只需一方填写，双方详情页都会显示 |
 | `platforms` | 字符串数组 | 适用平台，支持 `pc`（电脑端）和 `mb`（移动端），可同时填写 |
-| `environments` | 字符串数组 | 限制 `run-case` 的适用环境，默认适用于所有环境 |
+| `environments` | 字符串数组 | 限制 `cr-run-case` 的适用环境，默认适用于所有环境 |
 
 ## 正文写法
 
@@ -98,16 +99,19 @@ Frontmatter 位于文件顶部的两行 `---` 之间。**只有 `title` 必填**
 
 `caseKey` 是相对 `docs/cases/` 的路径去掉 `.md` 后得到的唯一标识。例如，示例用例的 `caseKey` 为 `regression/tasks/edit/CASE-0017`。移动或重命名文件会改变这个标识，需要同步更新引用它的脚本和 `relatedCases` 字段。
 
+插件和 Hub 共用这套目录与编号。插件新建用例时按上方示例排列字段，数组使用行内写法，日期加引号。两人同时在同目录新建用例时，合并前检查编号冲突。已生成报告的用例保留原路径，避免历史记录指向其他场景。
+
 ## 业务规则
 
-同一个需求或回归分组共用的判断标准可以单独写成 Markdown。将用例目录的前缀从 `docs/cases/` 换成 `docs/rules/`，在目录名后加上 `.md`。
+在插件的「用例 → 业务规则」中新建规则，选择或输入一个分组，填写标题和 Markdown 正文。每组从 `RULE-0001.md` 开始，按当前最大编号加一，至少四位。分组名支持中文、小写字母和数字，可用短横线分隔。标题修改不影响编号。
 
-| 测试阶段 | 用例目录 | 规则文件 |
-| --- | --- | --- |
-| 需求验收 | `jira/JJSTD-12345/` | `docs/rules/jira/JJSTD-12345.md` |
-| 稳定回归 | `regression/tasks/remove/` | `docs/rules/regression/tasks/remove.md` |
+在用例 Frontmatter 的 `rules` 数组中写入相对 `docs/rules/` 的路径，使用 `/` 分隔，省略 `.md`。可跨阶段、跨分组复用，未配置时不加载默认规则。
 
-例如，订单金额换算可以这样写。
+```yaml
+rules: [pricing/RULE-0001, checkout/RULE-0001]
+```
+
+两条规则分别来自 `docs/rules/pricing/RULE-0001.md` 和 `docs/rules/checkout/RULE-0001.md`。第一份规则可以这样写。
 
 ```md
 ---
@@ -121,17 +125,19 @@ title: 订单金额换算
 例如，测试数据中汇率为 7.20 时，10.00 美元应显示为 72.00 元。
 ```
 
-也可以在插件的分组标题旁点击「业务规则」编辑。保存后，文档站会在分组和用例详情中显示规则链接，规则页列出适用用例。发布前请检查内容，避免写入账号凭据等敏感信息。
+新建或编辑用例时可多选默认规则。单条、整单、整组或勾选批量执行时可追加本次共用规则，按完整路径去重，不改用例。任务保存规则快照，恢复时沿用快照。Playwright 稳定回归仍由脚本定义断言。
 
-规则可选，按目录精确匹配。关联 Jira 或其他用例不会继承对方的规则。Agent 执行时使用任务启动时的规则，独立的 Playwright 脚本仍以代码中的断言为准。
+在[业务规则](/rules/)中可查看引用该规则的用例。例如[待办标题的保存与取消](/rules/tasks/RULE-0001.md)由两条需求验收用例共用。在插件中换组会重新编号并同步更新用例，删除前需先解除引用。已发布的规则正文对文档站读者可见，请勿填写凭据。
+
+旧项目迁移时，将原来以 Jira 或回归目录命名的规则移入分组并重新编号，为原目录下每条适用用例填写 `rules`，再运行 `pnpm cases:check`。检查会提示无效文件、重复路径和缺失引用。
 
 ## 新建用例
 
 可以直接按上面的示例编写 Markdown，也可以[安装 Skills](../skills/install.md)，在 Agent 中输入以下指令。新建时按目标目录内的最大编号加一，空目录从 `CASE-0001` 开始。
 
 ```text
-prd-to-test-cases 根据所附 PRD 为 JJSTD-12345 补充修改待办标题的验收用例。
-prd-to-test-cases 把已评审的修改待办标题场景整理为 regression/tasks/edit 下的回归用例。
+cr-prd-to-test-cases 根据所附 PRD 为 JJSTD-12345 补充修改待办标题的验收用例。
+cr-prd-to-test-cases 把已评审的修改待办标题场景整理为 regression/tasks/edit 下的回归用例。
 ```
 
 Skill 会调用自带的校验脚本。在 Hub 提交前，还可运行 `pnpm cases:check` 检查目录、编号和 Frontmatter，再人工核对每个预期结果的需求依据。
@@ -143,8 +149,8 @@ Skill 会调用自带的校验脚本。在 Hub 提交前，还可运行 `pnpm ca
 示例指令可直接发给 Agent。
 
 ```text
-prd-to-test-cases 为移动端修改待办标题编写 MB 用例。
-prd-to-test-cases 为添加待办编写 PC 和 MB 共用的用例。
+cr-prd-to-test-cases 为移动端修改待办标题编写 MB 用例。
+cr-prd-to-test-cases 为添加待办编写 PC 和 MB 共用的用例。
 ```
 
 - 两端步骤和预期一致时，填写 `platforms: [pc, mb]`。在列表、分类、标签和归档页，筛选任一端都能找到该用例。
@@ -161,4 +167,4 @@ prd-to-test-cases 为添加待办编写 PC 和 MB 共用的用例。
 environments: [ft, pre]
 ```
 
-明确要求只适用于 FT 时，编写用例 Skill 会添加 `environments: [ft]`。只有 `run-case` 按该字段筛选用例，Playwright 脚本独立运行。
+明确要求只适用于 FT 时，编写用例 Skill 会添加 `environments: [ft]`。只有 `cr-run-case` 按该字段筛选用例，Playwright 脚本独立运行。

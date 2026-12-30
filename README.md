@@ -5,7 +5,7 @@
 ## 特性
 
 - **查找用例**　按 Jira 需求或业务功能浏览，支持平台、分类、标签和关键词筛选。
-- **核对规则**　从用例查看所在分组的业务规则，追溯关联的验收和回归场景。
+- **核对规则**　从用例查看引用的业务规则，追溯关联的验收和回归场景。
 - **查看报告**　按环境展示历史结果、验收截图、批次进度和 Playwright 原生报告。
 
 ## 快速开始
@@ -23,10 +23,13 @@ pnpm docs:dev
 
 | 任务 | 工具 | 入口 |
 | --- | --- | --- |
+| 可视化编写、验收与复测 | [CaseRelay 插件](https://github.com/caserelay/dsh-plugin-caserelay) | 在 DeepSeek Harness 中打开 Hub 根目录，执行后直接查看[报告](docs/guide/report-format.md) |
 | 编写用例、执行验收 | [CaseRelay Skills](https://github.com/caserelay/skills) | 在 Hub 中运行 `npx skills add caserelay/skills`，然后在 Agent 中调用 [编写用例](docs/skills/write.md)或[执行用例](docs/skills/run.md) |
 | 稳定回归 | [CaseRelay Regression](https://github.com/caserelay/regression) | 在相邻的 `regression/` 仓库安装依赖和 Chromium，运行 `pnpm test:regression:dev` |
 
-两个工具都读写同一份项目数据。Regression 默认使用 `../hub`，可通过 `CASERELAY_PROJECT` 指定其他项目。报告通过完整的 `caseKey` 关联用例，例如 `regression/tasks/remove/CASE-0031`。
+三种工具共用 Hub 项目数据。Regression 默认使用 `../hub`，可通过 `CASERELAY_PROJECT` 指定其他项目。报告通过完整的 `caseKey` 关联用例，例如 `regression/tasks/remove/CASE-0031`。
+
+团队共享 `docs/cases/`、`docs/rules/` 和 `docs/reports/env/`。保留原批次、复测和原始截图的相对路径，发布前检查内容。插件的 `.caserelay/` 仅供本机恢复任务，Hub 不读取该目录。
 
 ## 项目结构
 
@@ -34,7 +37,7 @@ pnpm docs:dev
 | --- | --- |
 | [config/env/](config/env/) | [环境配置](docs/guide/site-config.md)、文档站设置与报告保留数量 |
 | [docs/cases/](docs/cases/) | [Markdown 用例](docs/guide/test-case-format.md) |
-| [docs/rules/](docs/rules/) | 按 Jira 需求或回归分组匹配的业务规则 |
+| [docs/rules/](docs/rules/) | 分组编号的规则库，用例通过 `rules: [tasks/RULE-0001]` 引用 |
 | [docs/reports/env/](docs/reports/env/) | 分环境存放的[报告与批次汇总](docs/guide/report-format.md) |
 | [docs/public/](docs/public/) | Playwright 原生报告和可选的 Midscene 回放 |
 | [.vitepress/](.vitepress/) | 站点配置、数据加载和 Vue 组件 |

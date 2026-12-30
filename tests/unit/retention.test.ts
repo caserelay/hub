@@ -245,3 +245,35 @@ test('预览不写盘，清理超限截图和回放，保留共享 Playwright �
     assert.ok(existsSync(join(root, file)), file)
   assert.deepEqual(planCleanup(root, 'ft', policy), [])
 })
+
+test('插件整单和复测共同保留，超出保留范围后可一起清理', (t) => {
+  const { save, report, plan } = fixture(t)
+  const suffix = '_123abcde'
+  const batchId = '2025-01-01_000000' + suffix
+  const a = report(first, '2025-01-01', '', suffix)
+  const b = report(second, '2025-01-01', '', suffix)
+  const summary = save(
+    base + 'batches/' + batchId + '.md',
+    markdown({
+      environment: 'ft',
+      executedAt: '2025-01-01T00:00:00Z',
+      batchId,
+      total: 2,
+      completed: 2,
+      caseKeys: [first, second],
+    }),
+  )
+  const retry = report(first, '2025-01-02', '', '_ffffffff', {
+    originalBatchId: batchId,
+    singleCase: true,
+  })
+  // 复测是最新明细，保留原批次。
+  report(second, '2025-01-03')
+  assert.deepEqual(plan(), [])
+  // 第二项由独立文档引用，复测也必须可用。
+  save('docs/keep.md', '[第二条](/' + b.slice(5) + ')')
+  report(first, '2025-01-03')
+  assert.deepEqual(plan(), [])
+  save('docs/keep.md', '')
+  assert.deepEqual(plan(), [summary, a, b, retry].sort())
+})

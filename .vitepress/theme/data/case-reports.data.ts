@@ -6,6 +6,11 @@ type Entry = Pick<
   ReturnType<typeof readReport>,
   | 'title'
   | 'caseKey'
+  | 'batchId'
+  | 'originalBatchId'
+  | 'platform'
+  | 'caseKeys'
+  | 'skipped'
   | 'environment'
   | 'executedAt'
   | 'status'
@@ -30,6 +35,11 @@ export default createContentLoader(reportRoute.slice(1) + '**/*.md', {
           const {
             title,
             caseKey,
+            batchId,
+            originalBatchId,
+            platform,
+            caseKeys,
+            skipped,
             environment,
             executedAt,
             status,
@@ -41,6 +51,11 @@ export default createContentLoader(reportRoute.slice(1) + '**/*.md', {
           return {
             title,
             caseKey,
+            batchId,
+            originalBatchId,
+            platform,
+            caseKeys,
+            skipped,
             environment,
             executedAt,
             status,

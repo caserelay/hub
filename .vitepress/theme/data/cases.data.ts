@@ -1,3 +1,4 @@
+import { readRuleKeys } from '#@/shared/business-rules.ts'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createContentLoader, getGitTimestamp } from 'vitepress'
@@ -11,6 +12,7 @@ interface TestCase {
   caseKey: string
   stage: 'jira' | 'regression'
   relatedCases: string[]
+  rules: string[]
   id: string
   title: string
   url: string
@@ -76,6 +78,7 @@ export default createContentLoader('cases/**/CASE-*.md', {
         stage,
         caseKey: directory + '/' + id,
         relatedCases,
+        rules: readRuleKeys(frontmatter.rules),
         url,
         ...metadata,
         createdAt: readDate(frontmatter.createdAt),
