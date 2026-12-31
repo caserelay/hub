@@ -48,9 +48,8 @@ function links(file: string, text: string) {
   if (file.startsWith('docs/reports/env/')) {
     try {
       const fields = readFrontmatter(text)
-      for (const url of [fields.reportUrl, fields.replayUrl]) {
-        if (typeof url === 'string') add(url.split(/[?#]/)[0])
-      }
+      if (typeof fields.replayUrl === 'string')
+        add(fields.replayUrl.split(/[?#]/)[0])
       return { paths, fields }
     } catch {
       return { paths }
@@ -67,8 +66,8 @@ function links(file: string, text: string) {
     paths.add(target.replace(/\.html$/, '.md'))
     paths.add(
       target.replace(
-        /^docs\/(playwright-reports|midscene-reports)\//,
-        'docs/public/$1/',
+        /^docs\/midscene-reports\//,
+        'docs/public/midscene-reports/',
       ),
     )
   }
@@ -86,7 +85,6 @@ function buildPlan(root: string, environment: string, policy: Policy) {
   )
     throw new Error('环境名必须有效，maxReports 必须为正整数')
   const base = 'docs/reports/env/' + environment + '/'
-  const pw = 'docs/public/playwright-reports/' + environment + '/'
   const mid = 'docs/public/midscene-reports/' + environment + '/'
   const refs = new Map<string, Set<string>>()
   const candidates = new Set<string>()
@@ -205,13 +203,9 @@ function buildPlan(root: string, environment: string, policy: Policy) {
         /^[\w-]+\.html$/.test(target.slice(mid.length))
       )
         assets.add(target)
-      if (target.startsWith(pw)) {
-        const id = target.slice(pw.length).split('/')[0]
-        if (validName(id)) assets.add(pw + id)
-      }
     }
   }
-  // 用目录前缀保护整份 Playwright 运行和同组截图。
+  // 任一留存文档引用截图时，保护整组证据。
   const protectedPaths = new Set<string>()
   for (const target of kept) {
     for (
@@ -234,13 +228,6 @@ function buildPlan(root: string, environment: string, policy: Policy) {
     if (asset.startsWith(mid)) {
       if (lstatSync(current).isFile()) result.push(asset)
       continue
-    }
-    if (asset.startsWith(pw)) {
-      const manifest = join(current, 'run.json')
-      if (!existsSync(manifest) || !lstatSync(manifest).isFile()) continue
-      const run = JSON.parse(readFileSync(manifest, 'utf8'))
-      if (run.id !== posix.basename(asset) || run.environment !== environment)
-        continue
     }
     result.push(...files(root, asset))
   }

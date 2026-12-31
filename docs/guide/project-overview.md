@@ -1,40 +1,30 @@
 # 什么是 CaseRelay Hub？
 
-CaseRelay Hub 是团队的**测试文档站**。你可以按 Jira 需求查找验收用例，核对适用的业务规则，查看每一步的截图，也可以沿着关联用例查看后续版本的回归结果。
+CaseRelay Hub 是团队的**用例与报告中心**。测试人员在 [CaseRelay 插件](../plugin/install.md)中编写用例、执行验收和复测，产品、开发和测试人员在 Hub 查阅共享的用例、业务规则、执行截图和验收结论。
 
-Hub 从项目中的 Markdown 和报告附件生成静态页面。浏览文档只需要打开站点。要生成新用例或运行测试，按[快速上手](quick-start.md)安装 [CaseRelay Skills](../skills/install.md) 或配置 [Regression](https://github.com/caserelay/regression)。
+插件运行在 DeepSeek Harness（DSH）中。Hub 读取项目里的 Markdown 和附件，生成静态页面。只查阅结果时，打开站点即可。要实际跑一遍示例，请从[快速上手](quick-start.md)开始。
 
-## 使用场景
+## 从需求到验收
 
-### 需求验收
+假设 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 新增编辑待办标题的功能。按 Enter 应保存修改，按 Escape 应保留原标题。两种操作都不应改变待办数量和完成状态。
 
-假设你正在验收 [TodoMVC](https://demo.playwright.dev/todomvc/#/) 的一项新需求。用户双击待办标题后可以编辑，按 Enter 保存，按 Escape 取消。除了检查标题有没有变化，还要确认编辑操作不会新增待办，也不会改变完成状态。
+1. 测试人员在插件中[编写用例](../plugin/write.md)。演示需求 `JJSTD-12345` 包含[保存修改](../cases/jira/JJSTD-12345/CASE-0001.md)和[取消编辑](../cases/jira/JJSTD-12345/CASE-0002.md)两条用例，共用[标题编辑规则](../rules/tasks/RULE-0001.md)。
+2. 提测后，在插件中选择 FT 环境[执行整单](../plugin/run.md)。报告记录每一步的预期、实际观察和截图。如果只有取消编辑失败，修复后可以单独复测这一条。
+3. 上线前，使用 PRE 环境发起新一轮验收。FT 和 PRE 各自保留结果，团队可以分别查阅两个版本的证据。
 
-测试人员可以用 [编写用例 Skill](../skills/write.md) 根据 Jira 需求和 PRD 生成 Markdown 用例，审核预期结果后，让 AI Agent 通过 Ego Lite 操作浏览器，逐步核对页面并保留证据。
+## 稳定回归
 
-提测时，测试人员在本地对 FT 环境验收。上线前，在 PRE 环境复用同一组用例，核对发布候选版本的关键路径。两轮报告分别归档。
+需求通过验收后，仍需在后续版本反复检查的场景可以在插件中「转为回归」。例如[按 Escape 取消编辑](../cases/regression/tasks/edit/CASE-0018.md)保留了原需求的关联，后续修改编辑功能时，可在插件中执行这条用例或整个编辑分组。
 
-在演示需求 `JJSTD-12345` 中，[保存修改](../cases/jira/JJSTD-12345/CASE-0001.md)和[取消编辑](../cases/jira/JJSTD-12345/CASE-0002.md)各有一条用例。如果只有取消编辑失败，修复后就可以单独复测这一条。
+**稳定回归是一组需要持续验证的业务场景。** 团队也可以独立编写测试脚本，自行选择语言、框架和执行平台。脚本测试与插件验收可以分别运行，详见[独立脚本测试](test-plan.md#独立脚本测试)。
 
-### 稳定回归
+## 查阅用例与报告
 
-下个版本调整了待办列表的交互，按 Escape 还能保留原标题吗？
+| 要了解什么 | 从哪里查看 |
+| --- | --- |
+| 某个 Jira 需求覆盖了哪些场景 | 在[需求验收](../cases/jira/index.md)中搜索工单编号 |
+| 一条规则影响哪些用例 | 在[业务规则](../rules/index.md)中打开规则，查看引用关系 |
+| 哪些场景还没验证 | 从[批次汇总](../reports/batches/index.md)核对计划范围、已执行项和未执行项 |
+| 一条用例之前是否失败过 | 从[全部用例](../cases/index.md)进入详情，查看关联测试报告和历次复测 |
 
-开发人员在 [Regression 仓库](https://github.com/caserelay/regression)维护 Playwright 脚本。运行 `pnpm test:regression` 后，报告会写回 Hub 项目。日常回归无需调用 AI 模型。团队可以先在 FT 演练，再由 CI 在正式环境执行每日回归。
-
-打开[按 Escape 取消编辑](../cases/regression/tasks/edit/CASE-0018.md)，可以在「关联用例」中找到最初的验收标准，在「关联测试报告」中查看这条回归用例的历次结果。
-
-## 用例管理
-
-每条用例都是一份 [Markdown 文件](test-case-format.md)。测试人员用自然语言描述操作步骤和预期结果，团队可以通过 Git 评审变更、查阅历史版本。
-
-需求验收用例按 Jira 编号组织，稳定回归用例按业务功能组织。两个阶段共用[标签](../tags/index.md)、[分类](../categories/index.md)和[归档](../archive/index.md)。在[全部用例](../cases/index.md)中，还可以按 PC 或 MB 筛选适用平台。
-
-## 报告追溯
-
-CaseRelay Hub 用完整的用例路径（`caseKey`）关联执行记录。即使两个需求下都有 `CASE-0001`，也能分别查看各自的测试结果。
-
-- **查看验收进度**。单条验收直接查看用例报告。多条验收可从[批次汇总](../reports/batches/index.md)找到失败或阻塞的用例，打开明细核对预期结果、实际表现和截图。
-- **定位回归失败**。从[稳定回归报告](../reports/regression/index.md)进入对应的 Playwright 测试，查看失败的断言和执行步骤。
-
-你现在看到的文档站由 VitePress 生成，可部署到 GitHub Pages 或团队内部的静态服务器。每个站点只展示[当前环境](site-config.md)的报告。
+Hub 使用完整的用例路径（`caseKey`）关联结果。不同需求下即使都有 `CASE-0001`，也能区分各自的历史。每个站点只展示[当前环境](site-config.md)的报告和附件。

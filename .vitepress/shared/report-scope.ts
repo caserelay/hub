@@ -8,11 +8,14 @@ export const reportEnvironment: string = config.util.getEnv('NODE_CONFIG_ENV')
 validateEnvironment(reportEnvironment)
 export const reportRoute = `/reports/env/${reportEnvironment}/`
 
-const archives = new Set(['playwright-reports', 'midscene-reports'])
-
 export function isPublicAsset(path: string, environment: string) {
   const [folder, scope] = path.split('/')
-  return !archives.has(folder.toLowerCase()) || !scope || scope === environment
+  // public 下的报告归档按环境隔离，其他静态资源共享。
+  return (
+    !folder.toLowerCase().endsWith('-reports') ||
+    !scope ||
+    scope === environment
+  )
 }
 
 // 开发服务器可通过 public 路径和 Vite 的文件系统路径访问同一份文件。
@@ -44,7 +47,7 @@ export function allowReportRequest(
   )
     return true
   return (
-    /^(jira|regression|batches|playwright)$/.test(scope) &&
+    /^(jira|regression|batches)$/.test(scope) &&
     /^(index\.(md|html))?$/.test(rest.join('/'))
   )
 }

@@ -13,7 +13,7 @@ export const transformPageData: UserConfig['transformPageData'] = (
   page,
   { siteConfig },
 ) => {
-  if (/^(guide|skills)\//.test(page.relativePath)) {
+  if (/^(guide|plugin)\//.test(page.relativePath)) {
     page.frontmatter.pageClass = [page.frontmatter.pageClass, 'guide-page']
       .filter(Boolean)
       .join(' ')

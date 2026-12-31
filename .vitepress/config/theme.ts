@@ -29,12 +29,12 @@ export function createThemeConfig(editPattern: string): DocsTheme {
         ],
       },
       {
-        text: 'Skills',
-        activeMatch: '^/skills/',
+        text: 'CaseRelay 插件',
+        activeMatch: '^/plugin/',
         items: [
-          { text: '安装使用', link: '/skills/install' },
-          { text: '编写用例', link: '/skills/write' },
-          { text: '执行用例', link: '/skills/run' },
+          { text: '安装与配置', link: '/plugin/install' },
+          { text: '编写用例', link: '/plugin/write' },
+          { text: '执行用例', link: '/plugin/run' },
         ],
       },
       {
@@ -54,10 +54,10 @@ export function createThemeConfig(editPattern: string): DocsTheme {
         text: '报告',
         activeMatch: '^/reports/',
         items: [
+          { text: '全部报告', link: '/reports/' },
           { text: '批次汇总', link: '/reports/batches/' },
           { text: '需求验收', link: '/reports/jira/' },
           { text: '稳定回归', link: '/reports/regression/' },
-          { text: 'Playwright', link: '/reports/playwright/' },
         ],
       },
     ],

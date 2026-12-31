@@ -13,7 +13,6 @@
 - Upgrade theme、cases and reports ([41b24f8](https://github.com/caserelay/hub/commit/41b24f8))
 - Cases supports multi-platform and update docs ([b5b393d](https://github.com/caserelay/hub/commit/b5b393d))
 - Update theme and docs ([4fb81a1](https://github.com/caserelay/hub/commit/4fb81a1))
-- Update skills ([9b324be](https://github.com/caserelay/hub/commit/9b324be))
 - Update deps ([637399a](https://github.com/caserelay/hub/commit/637399a))
 - Update imports path alias ([c3d7ab8](https://github.com/caserelay/hub/commit/c3d7ab8))
 - Migrate pnpm to v12 and node to v24 ([880427a](https://github.com/caserelay/hub/commit/880427a))

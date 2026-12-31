@@ -3,10 +3,9 @@ import { reportLabel } from '#@/shared/report-detail.ts'
 import { formatTime } from '#@/shared/report-execution-time.ts'
 import { data as reports } from '#@/theme/data/case-reports.data.ts'
 import labels from '#@@/docs/cases/regression/_sidebar.json'
-import { data as runs } from '#@/theme/data/playwright-reports.data.ts'
 
 const props = defineProps<{
-  section?: 'jira' | 'regression' | 'batches' | 'playwright'
+  section?: 'jira' | 'regression' | 'batches'
 }>()
 const { theme } = useData()
 const query = ref('')
@@ -14,7 +13,6 @@ const sections = [
   ['jira', '需求验收'],
   ['regression', '稳定回归'],
   ['batches', '批量验收汇总'],
-  ['playwright', 'Playwright'],
 ]
 type Row = {
   label: string
@@ -54,32 +52,13 @@ function collect(section: string): Row[] {
       },
     )
 }
-const playback: Row[] = runs.map((run) => ({
-  label: '',
-  url: '/playwright-reports/' + run.environment + '/' + run.id + '/index.html',
-  title: [
-    run.site,
-    ...run.stages.map((stage) => (stage === 'jira' ? '需求验收' : '稳定回归')),
-  ]
-    .filter(Boolean)
-    .join(' · '),
-  detail: [
-    '通过 ' + run.passed,
-    '失败 ' + run.failed,
-    '重试后通过 ' + run.flaky,
-    '跳过 ' + run.skipped,
-    run.errors ? '运行错误 ' + run.errors : '',
-  ]
-    .filter(Boolean)
-    .join(' · '),
-  executedAt: run.startedAt,
-}))
 const catalog = computed(() =>
-  sections.map(([key, title]) => {
-    const link = '/reports/' + key + '/'
-    const rows = key === 'playwright' ? playback : collect(key)
-    return { key, title, link, rows }
-  }),
+  sections.map(([key, title]) => ({
+    key,
+    title,
+    link: '/reports/' + key + '/',
+    rows: collect(key),
+  })),
 )
 const current = computed(() =>
   catalog.value.find((item) => item.key === props.section),
@@ -154,10 +133,7 @@ onUnmounted(() => window.removeEventListener('popstate', readQuery))
       <div class="context">
         <a v-if="current" :href="withBase('/reports/')">报告目录</a>
         <ElTag type="info" size="small">{{ theme.reportEnvironment }}</ElTag>
-        <span v-if="current"
-          >{{ matching.length }}
-          {{ section === 'playwright' ? '次运行' : '份报告' }}</span
-        >
+        <span v-if="current">{{ matching.length }} 份报告</span>
       </div>
       <ElInput
         v-if="current?.rows.length"
@@ -167,11 +143,7 @@ onUnmounted(() => window.removeEventListener('popstate', readQuery))
         @update:model-value="update(1, $event)"
         aria-label="搜索报告"
         :placeholder="
-          section === 'batches'
-            ? '搜索批次编号'
-            : section === 'playwright'
-              ? '搜索站点、阶段或日期'
-              : '搜索标题、编号或状态'
+          section === 'batches' ? '搜索批次编号' : '搜索标题、编号或状态'
         "
       />
     </div>
@@ -183,10 +155,7 @@ onUnmounted(() => window.removeEventListener('popstate', readQuery))
         :href="withBase(item.link)"
       >
         <strong>{{ item.title }}</strong>
-        <span class="meta"
-          >{{ item.rows.length }}
-          {{ item.key === 'playwright' ? '次运行' : '份报告' }}</span
-        >
+        <span class="meta">{{ item.rows.length }} 份报告</span>
       </a>
     </ElCard>
     <template v-else-if="visible.size">
@@ -207,8 +176,6 @@ onUnmounted(() => window.removeEventListener('popstate', readQuery))
           :key="row.url"
           class="row"
           :href="withBase(row.url)"
-          :target="section === 'playwright' ? '_blank' : undefined"
-          rel="noopener"
         >
           <span class="name">
             <strong>{{ row.title }}</strong>

@@ -17,26 +17,26 @@ test('开发服务保留共享入口，只允许当前环境的报告及附件',
     '/site/reports/jira/',
     '/reports/batches/index.html',
     '/reports/env/ft/regression/CASE-0001.html',
-    '/site/playwright-reports/ft/run/index.html',
+    '/site/reports/regression/',
     '/midscene-reports/ft/replay.html',
   ])
     assert.ok(allowed(url), url)
   for (const url of [
     '/site/reports/env/pre/jira/CASE-0001.html',
     '/reports/env/ft/../pre/screenshot.png',
-    '/public/playwright-reports/pre/run/run.json',
+    '/public/midscene-reports/pre/replay.html',
     '/site/midscene-reports/%70re/replay.html?raw',
     '/@fs/D:/repo/docs/reports/env/pre/batches/run.md',
   ])
     assert.equal(allowed(url), false, url)
 })
 
-test('构建保留共享资源，隔离同名的 Playwright 和 Midscene 附件', async (t) => {
+test('构建保留共享资源，并按环境隔离报告附件', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'case-relay-reports-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const out = join(root, 'dist')
   const foreign = reportEnvironment + '-other'
-  const folders = ['playwright-reports', 'midscene-reports']
+  const folders = ['midscene-reports', 'external-reports']
   for (const file of [
     'logo.svg',
     ...folders.flatMap((folder) =>

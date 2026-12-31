@@ -18,20 +18,10 @@ const relatedCase = computed(() =>
   catalog.cases.find((item) => item.caseKey === report.value.caseKey),
 )
 const linked = computed(() => reportHistory(report.value, reports))
-interface RuleSnapshot {
-  key: string
-  title: string
-  body: string
-}
-const snapshots = computed<RuleSnapshot[]>(() => {
-  const entries: unknown = frontmatter.value.ruleSnapshots
-  if (!Array.isArray(entries)) return []
-  return entries.filter(
-    (item) =>
-      typeof item?.key === 'string' &&
-      typeof item.title === 'string' &&
-      typeof item.body === 'string',
-  )
+const snapshots = computed(() => report.value.ruleSnapshots)
+const remainingSteps = computed(() => {
+  const { plannedSteps, steps, preconditionBlocked } = report.value
+  return plannedSteps?.slice(preconditionBlocked ? 0 : steps.length) ?? []
 })
 const preview = ref('')
 function showImage(event: MouseEvent) {
@@ -123,7 +113,11 @@ onUnmounted(() => {
       v-if="report.status && alerts[report.status]"
       :title="alerts[report.status]"
       :type="report.status === 'FAIL' ? 'error' : 'warning'"
-      :description="report.failure"
+      :description="
+        report.preconditionBlocked
+          ? '前置条件未满足 · ' + report.preconditionBlocked
+          : report.failure
+      "
       show-icon
       :closable="false"
     />
@@ -174,7 +168,7 @@ onUnmounted(() => {
       }}</ElDescriptionsItem>
       <ElDescriptionsItem
         v-if="report.duration"
-        :label="report.attempts ? '最后一次耗时' : '执行耗时'"
+        :label="(report.attempts ?? 1) > 1 ? '最后一次耗时' : '执行耗时'"
         >{{ report.duration }}</ElDescriptionsItem
       >
       <ElDescriptionsItem v-if="report.executedAt" label="执行时间" :span="2"
@@ -198,7 +192,10 @@ onUnmounted(() => {
         >{{ report.summary }}</ElDescriptionsItem
       >
       <ElDescriptionsItem
-        v-if="report.actualResult"
+        v-if="
+          report.actualResult &&
+          report.actualResult !== report.preconditionBlocked
+        "
         label="实际结果"
         :span="2"
         >{{ report.actualResult }}</ElDescriptionsItem
@@ -305,6 +302,22 @@ onUnmounted(() => {
         </ElTableColumn>
       </ElTable>
     </section>
+    <section v-if="remainingSteps.length">
+      <h2>
+        {{
+          report.preconditionBlocked ||
+          ['FAIL', 'BLOCKED'].includes(report.steps.at(-1)?.status ?? '')
+            ? '未执行的计划步骤'
+            : '缺少结果的计划步骤'
+        }}
+      </h2>
+      <ol :start="report.preconditionBlocked ? 1 : report.steps.length + 1">
+        <li v-for="(step, i) in remainingSteps" :key="i">
+          {{ step.action }}
+          <div>预期结果 · {{ step.expected }}</div>
+        </li>
+      </ol>
+    </section>
     <section v-if="images.length">
       <h2>执行证据</h2>
       <div class="screenshots">
@@ -323,19 +336,30 @@ onUnmounted(() => {
         </figure>
       </div>
     </section>
-    <div v-if="relatedCase || report.actions.length" class="actions">
+    <div
+      v-if="relatedCase || report.reportUrl || report.replayUrl"
+      class="actions"
+    >
       <ElButton v-if="relatedCase" tag="a" :href="withBase(relatedCase.url)"
         >查看关联用例</ElButton
       >
       <ElButton
-        v-for="action in report.actions"
-        :key="action.url"
+        v-if="report.reportUrl"
         type="primary"
         tag="a"
-        :href="withBase(action.url)"
+        :href="withBase(report.reportUrl)"
+        target="_blank"
+        rel="noopener noreferrer"
+        >查看原始报告</ElButton
+      >
+      <ElButton
+        v-if="report.replayUrl"
+        type="primary"
+        tag="a"
+        :href="withBase(report.replayUrl)"
         target="_blank"
         rel="noopener"
-        >{{ action.label }}</ElButton
+        >查看 Midscene 回放</ElButton
       >
     </div>
   </div>

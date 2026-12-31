@@ -1,49 +1,106 @@
 # 报告格式
 
-[CaseRelay 插件](https://github.com/caserelay/dsh-plugin-caserelay)、[CaseRelay Skills](../skills/install.md) 和 [Regression](https://github.com/caserelay/regression) 将报告写入 Hub 项目。Hub 读取 YAML Frontmatter 展示结论、执行明细和证据。Markdown 正文可选，用于补充复现条件、日志摘录或恢复建议。
+在 CaseRelay 插件中[执行用例](../plugin/run.md)后，可以从「报告 → 验收报告」查看结果。Hub 读取项目中的 Markdown 报告和截图，在用例详情、[报告目录](../reports/index.md)和[批次汇总](../reports/batches/index.md)中展示同一份记录。
 
 ## 报告生成
 
-| 生成方式 | 数据来源 | 详情页内容 |
-| --- | --- | --- |
-| CaseRelay 插件 | 单条、整单、整组或复测任务 | 步骤结果、截图、规则快照和多条任务的批次汇总 |
-| `cr-run-case` | Agent 实际执行时的观察和证据 | 每步操作、预期、实际结果、状态及可用截图 |
-| Regression 导出 | Playwright JSON 结果和 HTML 产物 | 执行摘要、脚本位置和直达对应测试的链接 |
-| `cr-run-case` 批量验收 | 多条用例的任务进度 | 批次进度、状态统计和用例明细链接 |
+插件按环境归档。以 `development` 环境为例，一次整单执行会留下每条已处理用例的明细、对应截图和批次汇总。
 
-单条报告保存在 `docs/reports/env/<环境>/<caseKey>_<运行标识>.md`。插件使用 UTC 时间和八位十六进制后缀作为 `batchId`，例如 `2026-12-22_102920_e51a92bf`。`cr-run-case` 使用进度工具返回的 `pending[0].report` 路径。Playwright 使用最后一次尝试的 UTC 开始时间生成文件名，精确到毫秒。
+```text
+docs/reports/env/development/
+├── jira/JJSTD-12345/
+│   ├── CASE-0001_2026-12-22_064220_123abcde.md
+│   ├── CASE-0002_2026-12-22_064220_123abcde.md
+│   └── assets/
+│       ├── CASE-0001_2026-12-22_064220_123abcde/
+│       └── CASE-0002_2026-12-22_064220_123abcde/
+└── batches/
+    └── 2026-12-22_064220_123abcde.md
+```
 
-文档站只发布[当前环境](site-config.md)的报告和附件。同一用例可保留多次运行记录，保留数量由 `reports.maxReports` 控制。仍被引用的插件整单与历次复测会共同保留，因此实际数量可能更多。
+明细路径为 `docs/reports/env/<环境>/<caseKey>_<batchId>.md`。`caseKey` 是相对于 `docs/cases/` 的用例路径，去掉 `.md`。插件用 UTC 时间和八位十六进制后缀生成 `batchId`，同一批次的明细共用这个编号。
+
+Hub 只展示[当前环境](site-config.md)的报告和附件。同一用例可以保留多次执行记录，数量由[报告保留策略](site-config.md#报告保留)控制。
 
 ## 字段说明
 
-| 字段 | 类型 | 约定 |
-| --- | --- | --- |
-| `title` | 字符串 | 本次执行的用例标题 |
-| `caseKey` | 字符串 | 完整用例标识，与文件路径一致。详情页据此生成测试阶段和用例链接 |
-| `batchId` | 字符串，选填 | 验收批次的运行标识，单条执行也有独立编号 |
-| `originalBatchId` | 字符串，选填 | 插件复测指向首次执行的批次。独立执行时省略 |
-| `platform` | 字符串 | 单次执行的目标平台，`pc` 或 `mb`。验收明细须与任务中的平台一致，指定平台的批量汇总也会记录。历史报告和未指定平台时可省略 |
-| `site`、`environment` | 字符串 | 实际站点和环境，环境名与报告目录一致 |
-| `executedAt` | 字符串 | 带时区的 ISO 8601 时间，页面转换为北京时间 |
-| `tool` | 字符串 | 实际执行工具，例如 `Ego Lite` 或 `Playwright` |
-| `status` | 字符串 | 通过 `PASS`、失败 `FAIL`、受阻 `BLOCKED`。插件另有执行异常 `ERROR`、待核实 `UNKNOWN` 和已中断 `CANCELLED`。Playwright 重试后通过为 `FLAKY` |
-| `duration` | 数字，选填 | 耗时，单位为毫秒。多次尝试时取最后一次 |
-| `failureReason` | 字符串，选填 | 失败、阻塞或执行异常的原因，显示在详情页顶部 |
+报告使用扁平的 YAML Frontmatter。插件和脚本共用结果字段，按 `source` 追加各自的信息。三个分组只用于说明，所有字段仍写在顶层。Markdown 正文可补充复现条件、日志摘录或恢复建议。
 
-插件另存 `reportId` 标识单次执行、`caseRevision` 校验用例变更。前置条件阻塞时记录 `preconditionBlocked`，未完整执行时可用 `plannedSteps` 保留计划。清理异常写入 `cleanupIssue`。模型通信失败或回合报错且没有有效回执时，插件将报告记为 `ERROR`，已保存截图的步骤可记为 `UNKNOWN`。回合正常结束但缺少可信回执时，报告记为 `UNKNOWN`。
+### 公共字段
+
+每份新明细填写以下八项。
+
+| 字段 | 约定 |
+| --- | --- |
+| `source` | 报告来源。`plugin` 表示 CaseRelay 插件，`script` 表示独立脚本 |
+| `title` | 本次执行的用例标题 |
+| `caseKey` | 相对于 `docs/cases/` 的完整路径，去掉 `.md`。须与报告路径中的用例一致 |
+| `site` | 测试站点标识 |
+| `environment` | 测试环境，与归档目录名一致 |
+| `executedAt` | 带时区的 ISO 8601 执行时间，Hub 转为北京时间展示 |
+| `tool` | 实际执行工具名，例如 `Ego Lite` 或 `Web Runner` |
+| `status` | 本次执行的结果，取值见[执行状态](#执行状态) |
+
+以下公共字段按需填写。
+
+| 字段 | 约定 |
+| --- | --- |
+| `platform` | 目标平台 `pc` 或 `mb`。插件按任务平台写入 |
+| `duration` | 非负毫秒数。含重试时记录最后一次耗时 |
+| `actualResult`、`failureReason`、`evidence` | 实际结果摘要、异常原因、取证说明 |
+| `steps` | 已记录的步骤，按执行顺序排列。没有步骤时省略。结构见[验收明细](#验收明细) |
+| `reportUrl` | [原始报告链接](#原始报告链接)，支持完整 HTTP(S) 地址或站内绝对路径 |
+
+### 插件扩展字段
+
+插件在 `source: plugin` 的明细中按执行情况写入以下字段。
+
+| 字段 | 约定 |
+| --- | --- |
+| `batchId`、`reportId` | 本轮批次编号和本条报告的 UUID。单条执行也有独立批次编号 |
+| `singleCase` | 单条执行写 `true`，无需另建批次汇总 |
+| `originalBatchId` | 复测时指向首次执行的批次，详见[复测关联](#复测关联) |
+| `caseRevision` | 运行时用例文件的内容摘要，用于识别后续修改 |
+| `plannedSteps` | 执行不完整时保存全部计划，每项包含 `action` 和 `expected` |
+| `preconditionBlocked` | 前置条件阻塞的原因。此时 `steps` 只记录一次阻塞检查，计划步骤均未执行 |
+| `cleanupIssue` | 数据清理未完成的原因和残留，结果为 `BLOCKED` 或已有断言失败时的 `FAIL` |
+| `ruleSnapshots` | 执行时的业务规则快照，每项含相对路径 `key`、标题 `title` 和正文 `body` |
+
+### 脚本扩展字段
+
+独立脚本写 `source: script`，按需补充以下字段。示例见[独立脚本报告](#独立脚本报告)。
+
+| 字段 | 约定 |
+| --- | --- |
+| `testLocation` | 脚本路径和行号，例如 `tests/tasks.spec.ts:42` |
+| `attempts` | 执行总次数，正整数，包含首次执行。首次失败、重试一次通过时填 `2` |
+
+声明 `source` 后，混用两类扩展字段会导致校验失败。旧报告可以保留原样。缺少 `source` 时，批次汇总、含 `batchId` 或 `reportId` 的记录以及工具为 `Ego Lite` 的记录按插件报告读取，其他明细按脚本报告读取。旧版 `replayUrl` 仅用于已有回放，新报告使用 `reportUrl`。
+
+### 执行状态
+
+| 状态 | 含义 |
+| --- | --- |
+| `PASS` | 本次测试通过。插件还要求完成取证和数据清理 |
+| `FAIL` | 至少一项业务断言与实际结果不符 |
+| `BLOCKED` | 前置条件不满足、执行受阻或清理未完成 |
+| `ERROR` | 执行异常，例如模型通信失败且没有有效回执 |
+| `UNKNOWN` | 待核实，例如会话正常结束但缺少可信回执 |
+| `CANCELLED` | 执行已中断 |
+| `FLAKY` | 外部测试重试后通过 |
 
 ## 验收明细
 
-当次验收用到业务规则时，插件和 `cr-run-case` 在登记报告时自动写入 `ruleSnapshots`。每项包含执行时的路径、标题和正文。展开「执行规则」可查看当时的版本，后续修改或移动规则不会改变历史记录。
-
-`cr-run-case` 额外写入运行编号 `batchId`、实际结果摘要 `actualResult`、证据摘要 `evidence` 和非空数组 `steps`。以下是一个演示数据片段，展示发生偏差时如何记录已完成的步骤。
+下面节选一份单条用例报告。前两步通过，最后一步保存后仍显示原标题，因此本次结果为 `FAIL`。
 
 ```yaml
 ---
+source: plugin
 title: 修改待办标题
 caseKey: regression/tasks/edit/CASE-0017
 batchId: '2026-12-22_064220_123abcde'
+reportId: '88e59cdb-74db-4536-bf34-10a015d2a154'
+singleCase: true
 site: todomvc
 environment: development
 platform: pc
@@ -52,7 +109,7 @@ tool: Ego Lite
 status: FAIL
 failureReason: 保存后列表仍显示原标题。
 actualResult: 编辑框已关闭，标题仍为「写邮件」。
-evidence: 新增后的截图和提交后的列表快照。
+evidence: 已保存 3 张截图。
 steps:
   - action: 新增「写邮件」
     expected: 列表中有一条「写邮件」
@@ -63,45 +120,29 @@ steps:
     expected: 编辑框内显示原标题
     actual: 编辑框内显示「写邮件」
     status: PASS
+    screenshot: ./assets/CASE-0017_2026-12-22_064220_123abcde/02.png
   - action: 改为「发送周报」并按 Enter
     expected: 列表中仅显示「发送周报」
     actual: 列表中仅显示「写邮件」
     status: FAIL
+    screenshot: ./assets/CASE-0017_2026-12-22_064220_123abcde/03.png
 ---
 ```
 
-每一步的 `action`、`expected`、`actual` 和 `status` 必填。按实际顺序记录，只列出已执行的步骤和已确认的阻塞点。前置条件未满足时，将检查前置条件的过程记为一个 `BLOCKED` 步骤。
+每步填写 `action`、`expected`、`actual` 和 `status`。步骤状态使用 `PASS`、`FAIL` 或 `BLOCKED`，缺少可信结果时可记 `UNKNOWN`。脚本重试通过时，明细状态为 `FLAKY`，步骤记录最后一次执行。
 
-登记时校验明细和总状态。存在失败步骤时为 `FAIL`，其余情况下存在阻塞步骤时为 `BLOCKED`。只有所有验收条件均已核实且全部步骤通过时，才可登记 `PASS`。
-
-### 证据回放
-
-- `screenshot` 可选，使用相对路径 `./assets/<报告文件名去掉扩展名>/<图片名>.png`，支持 PNG 和 JPEG。插件保留原始截图，发布前请检查内容。详情页按步骤编号展示截图，点击可放大。
-- 没有截图时，保留可核实的快照摘录或取证失败原因，省略图片路径。无法核实关键断言时记录阻塞。
-- 安装[可选回放依赖](../skills/install.md#可选回放)后，`cr-run-case` 可将步骤截图导出为 Midscene 静态回放。Agent 将 `replayUrl` 写回报告后，详情页会显示回放按钮。未安装时仍可查阅步骤截图。
-
-## 脚本报告
-
-在 **Regression 仓库** 中运行 `pnpm test:regression` 自动导出报告。单独执行 `pnpm test:e2e:dev` 后，在下一轮覆盖测试产物前运行 `pnpm reports:playwright`。导出脚本通过测试注解中的 `caseKey` 关联用例。跳过的测试不生成单条明细。
-
-| 字段 | 来源 |
-| --- | --- |
-| `testLocation` | 执行时测试文件的相对路径和注册行号 |
-| `attempts` | 本次测试的尝试次数，含重试 |
-| `reportUrl` | 当前环境的 HTML 报告地址，包含定位单条测试的 `testId` |
-
-Playwright 的断言、调用记录和附件保留在原始 HTML 中。点击「查看 Playwright 报告」即可查看。导出脚本不从用例正文推测实际结果，也不重复存储步骤。
+可选的 `screenshot` 相对于明细文件，指向 `./assets/<报告文件名去掉扩展名>/<图片名>`，支持 PNG 和 JPEG。展开「执行规则」可以核对当时的规则快照，后续编辑规则不影响历史记录。
 
 ## 批量汇总
 
-`cr-run-case` 按筛选、去重和环境检查后的用例总数决定是否生成汇总。续跑时沿用原任务总数。
+插件在 `docs/reports/env/<环境>/batches/<batchId>.md` 中记录多条任务的进度。汇总使用 `source: plugin`，填写 `title`、`site`、`environment`、`executedAt`、`batchId`，按需保留 `platform` 和 `originalBatchId`。汇总按状态计数，省略单条明细的 `caseKey`、`tool`、`status` 和 `singleCase`。
 
-- **单条用例**只生成明细报告。`batchId` 仍记录运行编号，登记成功后工具自动写入 `singleCase: true`，清理时按单条报告计算保留数量。
-- **多条用例**除明细外还会生成批次汇总，即使所有用例都在同一批执行。
-
-`cr-run-case` 在任务启动和结果登记时维护 `docs/reports/env/<环境>/batches/<运行编号>.md`。Frontmatter 中的 `total`、`completed`、`batch` 和各状态计数用于展示进度。正文包含分批统计和每条用例的链接。因环境不适用而在计划阶段跳过的用例不计入执行总数。
-
-插件的多条任务在同一目录写入汇总，`caseKeys` 按原计划列出应执行的用例，`skipped` 单独记录计划跳过数。没有明细的计划项显示为未执行。本轮统计保留当时的结果。执行异常计入 `completed` 和 `ERROR`，与断言失败的 `FAIL` 分开统计，可单独复测。
+| 字段 | 统计口径 |
+| --- | --- |
+| `caseKeys`、`total` | 按计划顺序列出的可执行用例完整路径及总数 |
+| `skipped` | 计划中跳过的数量，独立于 `total` |
+| `completed`、`remaining` | `completed` 等于各状态数量之和，`remaining` 等于 `total - completed` |
+| `PASS`、`FAIL`、`ERROR` 等 | 本轮各状态的数量。执行异常计入已处理，与业务失败分开统计 |
 
 ## 复测关联
 
@@ -109,6 +150,40 @@ Playwright 的断言、调用记录和附件保留在原始 HTML 中。点击「
 
 例如，首次整单执行有两条用例，一条通过、一条阻塞。只复测阻塞项并通过后，首次报告仍显示阻塞，整单结论更新为两条通过。
 
+## 独立脚本报告
+
+[独立脚本测试](test-plan.md#独立脚本测试)可使用任意语言或框架。由脚本项目把每条用例的结果导出到 `docs/reports/env/<环境>/<caseKey>_<运行标识>.md`。Hub 按完整 `caseKey` 关联用例，在对应环境展示运行结果。
+
+例如，下面的文件保存在 `docs/reports/env/development/regression/tasks/remove/CASE-0031_2026-12-30_064220_123.md`。打开[对应的回归用例](../cases/regression/tasks/remove/CASE-0031.md)，从关联报告进入详情，点击「查看原始报告」可在新标签页打开测试平台上的记录。
+
+```yaml
+---
+source: script
+title: 在已完成视图清除待办后刷新并返回全部
+caseKey: regression/tasks/remove/CASE-0031
+site: todomvc
+environment: development
+platform: pc
+executedAt: '2026-12-30T06:42:20.123Z'
+tool: Web Runner
+status: PASS
+duration: 2199
+testLocation: tests/tasks.spec.ts:42
+attempts: 1
+reportUrl: 'https://reports.example.com/qa/runs/8421/index.html#case-31'
+---
+```
+
+### 原始报告链接
+
+- 独立报告站使用完整的 HTTP(S) 地址。查询参数和片段会保留，可直接定位到一条测试。请使用稳定地址，避免在链接中携带凭据或临时令牌。
+- 同站点的静态文件可以写成 `/archives/8421/index.html`。Hub 自动补上站点的部署路径。例如站点部署在 `/hub/` 时，链接指向 `/hub/archives/8421/index.html`。插件无法确定 Hub 部署地址时只显示站内路径。
+- 省略 `reportUrl` 时隐藏按钮，结果、步骤和截图仍可查看。仅有本机文件时可省略该字段。带账号密码的地址、协议相对地址和 `file:` 等非 HTTP(S) 地址无法通过校验。
+
+脚本项目负责发布原始报告和附件，并管理访问权限与保留期限。Hub 读取链接，不下载外部报告，也不会在清理 Markdown 时删除远端文件。
+
 ## 团队共享
 
-共享用例、业务规则及对应环境的报告目录，保留原批次、复测明细、汇总和 `assets/` 的相对路径。Hub 直接读取 Markdown，无需插件本机的 `.caserelay/`。旧版插件 JSON 不会自动发布。提交前请检查原始截图和规则快照，确认适合站点的访问范围。
+在团队私有数据仓库中共享用例、业务规则及对应环境的报告目录，保留原批次、复测明细、汇总和 `assets/` 的相对路径。Hub 直接读取 Markdown，无需插件本机的 `.caserelay/`。旧版插件 JSON 不会自动发布。提交前请检查原始截图和规则快照，确认适合站点的访问范围。
+
+插件可以直接读取共享归档并发起复测，无需部署站点。团队 CI 的[报告与附件校验计划](../design/index.md)会在发布前检查批次关系、引用路径和环境范围。

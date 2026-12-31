@@ -202,46 +202,29 @@ test('清理命令按环境覆盖配置，预览、参数冲突和全环境执�
   assert.ok(!existsSync(join(root, old)))
 })
 
-test('预览不写盘，清理超限截图和回放，保留共享 Playwright 附件', (t) => {
+test('预览不写盘，清理超限截图和回放，保留共享回放', (t) => {
   const { save, report, root } = fixture(t)
-  const link = (id: string) =>
-    `<a :href="withBase('/playwright-reports/ft/${id}/index.html#?testId=x')">报告</a>`
-  const old = report(first, '2020-01-01', link('shared'), '', {
-    reportUrl: '/playwright-reports/ft/expired/index.html#?testId=x',
-    replayUrl: '/midscene-reports/ft/old.html',
-  })
+  const old = report(
+    first,
+    '2020-01-01',
+    `<a :href="withBase('/midscene-reports/ft/shared.html')">回放</a>`,
+    '',
+    { replayUrl: '/midscene-reports/ft/old.html' },
+  )
   const latest = report(first, '2020-01-02', '', '', {
-    reportUrl: '/playwright-reports/ft/shared/index.html#?testId=y',
+    replayUrl: '/midscene-reports/ft/shared.html',
   })
   const assets = dirname(old) + '/assets/CASE-0001_2020-01-01_000000/'
   const shot = save(assets + 'image.png')
   const evidence = save(assets + 'evidence.json', '{}')
   const replay = save('docs/public/midscene-reports/ft/old.html')
-  const pw = 'docs/public/playwright-reports/ft/'
-  for (const id of ['shared', 'expired']) {
-    save(
-      pw + id + '/run.json',
-      JSON.stringify({
-        id,
-        environment: 'ft',
-        startedAt: '2020-01-01T00:00:00Z',
-      }),
-    )
-    save(pw + id + '/index.html')
-  }
-  const removed = [
-    old,
-    shot,
-    evidence,
-    replay,
-    pw + 'expired/index.html',
-    pw + 'expired/run.json',
-  ]
+  const shared = save('docs/public/midscene-reports/ft/shared.html')
+  const removed = [old, shot, evidence, replay]
   cleanReports(root, 'ft', policy, true)
   for (const file of removed) assert.ok(existsSync(join(root, file)))
   cleanReports(root, 'ft', policy, false)
   for (const file of removed) assert.ok(!existsSync(join(root, file)), file)
-  for (const file of [latest, pw + 'shared/index.html', pw + 'shared/run.json'])
+  for (const file of [latest, shared])
     assert.ok(existsSync(join(root, file)), file)
   assert.deepEqual(planCleanup(root, 'ft', policy), [])
 })
